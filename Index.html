@@ -1,0 +1,3230 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light" />
+<meta name="theme-color" content="#f4ecdd" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<link rel="icon" href="data:," />
+<title>Citazioni collezionabili — ex-libris digitale</title>
+<meta name="description" content="Le tue citazioni come carte da collezione: davanti il libro, dietro ci sei tu." />
+<style>
+  :root{
+    /* Solo tema chiaro, come l'originale: lo sfondo resta quello
+       chiaro anche se il telefono è in modalità scura. */
+    color-scheme: light;
+    --bg:#f4ecdd; --surface:#fbf6ea; --text:#2b2118; --dim:#6f5b43;
+    --border:#ddcdaa; --accent:#7a2e35; --on-accent:#fbf6ea; --gold:#b8862f;
+    --danger:#8a2b2b; --radius:14px;
+    --serif:Georgia,"Palatino Linotype","Book Antiqua","Times New Roman",serif;
+    --quote-serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Book Antiqua","Times New Roman",serif;
+    --sans:system-ui,-apple-system,"Segoe UI",sans-serif;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth;background:#f4ecdd}
+  body{
+    margin:0; font-family:var(--sans); color:var(--text);
+    background:radial-gradient(1200px 500px at 50% -10%,rgba(184,134,47,.14),transparent 60%),var(--bg);
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]){min-height:2.25rem}
+  button{font:inherit;cursor:pointer}
+  a{color:inherit}
+  .serif{font-family:var(--serif)}
+  main{max-width:72rem;margin:0 auto;padding:1.5rem 1rem 4rem}
+  @media(min-width:640px){main{padding-left:1.5rem;padding-right:1.5rem}}
+  header.intro{max-width:42rem;margin:0 auto;text-align:center}
+  .kicker{font-size:12px;font-weight:600;letter-spacing:.32em;text-transform:uppercase;color:var(--dim);margin:0}
+  h1{font-family:var(--serif);font-weight:500;font-size:2.25rem;line-height:1.15;text-wrap:balance;margin:.5rem 0 0}
+  h2{font-family:var(--serif);font-weight:500;font-size:1.875rem;line-height:1.2;margin:0}
+  .lede{margin:.75rem 0 0;font-size:1rem;line-height:1.6;color:var(--dim)}
+  .actions{margin-top:1.25rem;display:flex;flex-wrap:wrap;gap:.75rem;justify-content:center;align-items:center}
+  .btn{display:inline-flex;align-items:center;justify-content:center;border-radius:999px;padding:.625rem 1.25rem;font-weight:600;text-decoration:none;border:1px solid transparent;background:none;color:var(--text)}
+  .btn-primary{background:var(--accent);color:var(--on-accent);box-shadow:0 4px 14px rgba(43,33,24,.25)}
+  .btn-outline{border-color:var(--gold);color:var(--accent)}
+  .btn:disabled{opacity:.5;cursor:default}
+  .backup-tools{margin-top:1rem;display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center;align-items:center;font-size:.875rem;color:var(--dim)}
+  .btn-small{padding:.5rem 1rem;font-size:.875rem;cursor:pointer}
+  .backup-tools input:focus-visible + label{box-shadow:0 0 0 3px var(--gold)}
+  .owner-tools{margin:1.25rem auto 0;max-width:28rem;display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center;align-items:center}
+  .owner-tools label{font-size:.875rem;font-weight:600;color:var(--dim)}
+  .owner-tools input{flex:1 1 9rem;min-width:0;max-width:14rem;border-radius:999px;border:1px solid var(--border);background:var(--surface);padding:.5rem 1rem;font-size:1rem;color:var(--text);outline:none;font-family:inherit}
+  .owner-tools input:focus{box-shadow:0 0 0 2px var(--gold)}
+  .owner-hint{flex-basis:100%;margin:0;font-size:.8125rem;line-height:1.5;color:var(--dim)}
+  .name-placeholder{color:#8a7355 !important;font-style:italic}
+  .notice{max-width:42rem;margin:1.5rem auto 0;border:1px solid var(--gold);background:var(--surface);border-radius:1rem;padding:.75rem 1rem;text-align:center;font-size:.875rem}
+  section{margin-top:4rem;scroll-margin-top:1.5rem}
+  section.draw{margin-top:3rem}
+  .draw-wrap{max-width:28rem;margin:0 auto;text-align:center}
+  .sub{margin-top:.5rem;font-size:.875rem;color:var(--dim);line-height:1.55}
+  .draw-stage{margin-top:1.5rem}
+  .deck-covered{position:relative;width:100%;aspect-ratio:5/7;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:1.5rem}
+  .deck-stack{box-shadow:6px 6px 0 -1px #e7d7b4,12px 12px 0 -2px #d9c391,0 22px 40px rgba(43,33,24,.3)}
+  .frame-inset{pointer-events:none;position:absolute;z-index:1;inset:.75rem;border-radius:12px;border:1px solid rgba(184,134,47,.6)}
+  .monogram{font-family:var(--serif);display:flex;align-items:center;justify-content:center;border-radius:999px;border:2px solid #b8862f;color:#7a2e35;box-shadow:inset 0 0 0 3px #fbf3df,inset 0 0 0 5px rgba(184,134,47,.55)}
+  .monogram-md{width:3.5rem;height:3.5rem;font-size:1.875rem}
+  .monogram-lg{width:6rem;height:6rem;font-size:3rem}
+  .exlibris-label{font-size:11px;font-weight:600;letter-spacing:.3em;text-transform:uppercase;color:#6f5b43;margin:0}
+  .deck-name{font-family:var(--serif);font-size:1.5rem;color:#2b2118;margin:0}
+  .deck-count{margin-top:.75rem;max-width:15rem;font-size:.875rem;color:#6f5b43}
+  .deck-covered>p,.deck-covered>div:not(.card-holo):not(.frame-inset){position:relative;z-index:1}
+  .draw-btn{margin-top:1.5rem;padding:.75rem 1.5rem}
+  .draw-caption{margin-top:.75rem;font-size:.875rem;color:var(--dim)}
+
+  /* --- Carta collezionabile: scena 3D, flip, riflesso olografico --- */
+  .card-scene{container-type:inline-size;perspective:1200px;-webkit-tap-highlight-color:transparent;touch-action:manipulation;position:relative;display:block;width:100%;aspect-ratio:5/7;cursor:pointer;border-radius:18px;outline:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+  .card-scene:focus-visible{box-shadow:0 0 0 4px var(--gold)}
+  .card-tilt{height:100%;width:100%;transform-style:preserve-3d;transition:transform .25s ease-out;will-change:transform}
+  .card-inner{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.2,.7,.25,1.15)}
+  .card-inner.is-flipped{transform:rotateY(180deg)}
+  .card-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:18px;overflow:hidden;box-shadow:0 18px 36px rgba(43,33,24,.28),0 3px 8px rgba(43,33,24,.22),inset 0 0 0 1px rgba(184,134,47,.45)}
+  .card-face-back{transform:rotateY(180deg);visibility:hidden}
+  /* La faccia nascosta non deve mai intercettare tocchi/click (in alcuni
+     browser touch la faccia girata resta colpibile anche se invisibile):
+     solo la faccia rivolta verso chi guarda riceve gli eventi. La
+     visibilità si scambia a metà rotazione tramite la classe .show-back,
+     applicata da JS con un timer: niente transition su visibility, che
+     in alcuni browser mobili lascia il retro invisibile a giro finito
+     (carta girata ma vuota). */
+  .card-inner:not(.is-flipped) .card-face-back{pointer-events:none}
+  .card-inner.is-flipped .card-face:not(.card-face-back){pointer-events:none}
+  .card-inner.show-back .card-face:not(.card-face-back){visibility:hidden}
+  .card-inner.show-back .card-face-back{visibility:visible}
+  /* Riflesso olografico: solo una banda iridescente stretta e appena
+     accennata, in movimento col mouse o con la deriva lenta.
+     Niente alone bianco e niente velo chiaro a riposo: palette,
+     disegno e illustrazioni caricate restano a colori pieni e nitidi,
+     fronte e retro, a ogni dimensione della carta. */
+  .card-holo{position:absolute;z-index:0;inset:0;overflow:hidden;pointer-events:none;mix-blend-mode:soft-light;
+    background:linear-gradient(115deg,transparent 42%,rgba(255,120,180,.16) 47%,rgba(120,220,255,.16) 51%,rgba(255,230,130,.16) 55%,transparent 60%);
+    background-position:calc(var(--mx,50%)*1.6) 0;background-size:220% 220%;transition:opacity .3s ease}
+  .card-holo::after{content:"";position:absolute;inset:-45%;
+    background:linear-gradient(115deg,transparent 44%,rgba(255,120,180,.10) 48%,rgba(120,220,255,.10) 51%,rgba(255,230,130,.10) 54%,transparent 58%);
+    animation:holo-drift 7s ease-in-out infinite alternate}
+  @keyframes holo-drift{from{transform:translateX(-16%)}to{transform:translateX(16%)}}
+  .card-paper{background:radial-gradient(600px 300px at 20% 0%,rgba(184,134,47,.16),transparent 55%),repeating-linear-gradient(0deg,rgba(111,91,67,.05) 0 1px,transparent 1px 26px),linear-gradient(160deg,#fbf3df,#f1e3c6);color:#2b2118}
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto}
+    .card-inner,.card-tilt,.card-holo{transition:none}
+    .card-holo::after{animation:none}
+  }
+  .face-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;-webkit-user-drag:none;pointer-events:none}
+  .face-veil{position:absolute;inset:0;background:linear-gradient(180deg,rgba(24,16,10,.62) 0%,rgba(24,16,10,.28) 38%,rgba(24,16,10,.34) 62%,rgba(24,16,10,.72) 100%)}
+  .face-content{position:relative;z-index:1;display:flex;flex-direction:column;height:100%;padding:1.5rem}
+  .card-face.has-image .face-content{text-shadow:0 1px 10px rgba(20,12,6,.45)}
+  .card-number{font-size:11px;font-weight:600;letter-spacing:.18em;text-transform:uppercase}
+  .motif{margin:0 auto;flex-shrink:0;padding:.5rem 0;width:7rem;height:7rem}
+  .motif.large{width:9rem;height:9rem}
+  .motif svg{width:100%;height:100%}
+  /* Citazioni: un'unica misura di base per tutte le carte, in tondo
+     (niente corsivo, niente grassetto), serif chiaro ed elegante.
+     Si riduce solo per testi molto lunghi, quanto basta perché restino
+     dentro la carta; quelle corte non vengono ingrandite.
+     --quote-size scala solo con il contesto (anteprime più piccole,
+     griglia a due colonne su schermi medi), mai da carta a carta. */
+  blockquote.quote{--quote-scale:1;font-family:var(--quote-serif);font-style:normal;font-weight:400;letter-spacing:.01em;flex:1;min-height:0;overflow:hidden;overflow-wrap:break-word;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.45;text-wrap:balance;margin:0;font-size:calc(var(--quote-size,19px)*var(--quote-scale))}
+  blockquote.quote.long{--quote-scale:.86}
+  blockquote.quote.xlong{--quote-scale:.76}
+  blockquote.quote.xxlong{--quote-scale:.66}
+  blockquote.quote.xxxlong{--quote-scale:.56}
+  blockquote.quote.huge{--quote-scale:.48}
+  blockquote.quote.on-image{text-shadow:0 1px 12px rgba(20,12,6,.55)}
+  .quote-inner{display:block;max-width:100%;min-height:0;overflow-wrap:break-word}
+  #add-preview{--quote-size:17px}
+  .dialog-preview{--quote-size:14.5px}
+  .face-foot{padding-top:.75rem;text-align:center}
+  .rule{width:4rem;height:1px;margin:0 auto .75rem}
+  .book-title{font-family:var(--serif);font-style:italic;font-size:1.125rem;margin:0}
+  .book-title.large{font-size:1.25rem}
+  .book-author{margin:.125rem 0 0;font-size:.875rem;letter-spacing:.02em;opacity:.85}
+  .book-emotion{margin:.5rem 0 0;font-size:11px;font-weight:600;letter-spacing:.22em;text-transform:uppercase}
+  .back-content{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;height:100%;padding:1.5rem;text-align:center}
+  .back-mono{padding:.75rem 0}
+  .back-name{font-family:var(--serif);font-size:1.25rem;color:#2b2118;margin:0}
+  .back-rule{width:4rem;height:1px;background:#b8862f;margin:.75rem 0}
+  .annotation-wrap{min-height:0;flex:1;overflow-y:auto;padding:0 .25rem;width:100%}
+  .annotation{font-family:var(--serif);font-size:17px;line-height:1.65;text-wrap:balance;color:#2b2118;margin:0}
+  .annotation.example,.annotation.empty{color:#8a7355;font-style:italic;font-size:16px}
+  .back-meta{margin: .75rem 0 0;display:grid;grid-template-columns:1fr 1fr;gap:.5rem;width:100%;text-align:center;font-size:12px;color:#6f5b43}
+  .back-meta dt{font-weight:600;letter-spacing:.14em;text-transform:uppercase}
+  .back-meta dd{font-family:var(--serif);margin:.125rem 0 0;font-size:15px;color:#2b2118}
+  .back-actions{margin-top:.75rem;display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center;align-items:center}
+  .btn-edit{border-radius:999px;background:#7a2e35;color:#fbf6ea;border:none;padding:.5rem 1rem;font-size:.875rem;font-weight:600}
+  .btn-delete{border-radius:999px;background:none;border:none;padding:.5rem .75rem;font-size:.875rem;font-weight:600;color:#8a3b3b;text-decoration:underline;text-underline-offset:4px}
+
+  /* --- Mazzo: composizione originale, sempre in proporzione ---
+     Le misure sono quelle della carta desktop di partenza (circa
+     340px: margini 24px, motivo 112px, citazione 19px, titolo 18px)
+     espresse in cqw, cioè in percentuale della larghezza della
+     singola carta. Così a 4, 3, 2 o 1 carta per riga sul telefono,
+     e sul desktop, cambia solo la grandezza complessiva: disegno,
+     citazione, titolo, autore e retro ex-libris restano nelle
+     posizioni e nelle proporzioni originali. Il motivo non viene
+     mai nascosto né schiacciato dal testo; con un'illustrazione
+     caricata resta lo spazio originale in alto e le scritte chiare
+     stanno sul velo scuro a gradiente, come nella versione di
+     partenza. L'effetto olografico resta presente, ma sotto
+     cornice, disegno e scritte. */
+  .grid .card-face{border-radius:min(18px,5.29cqw)}
+  .grid .frame-inset{inset:min(12px,3.53cqw);border-radius:min(12px,3.53cqw)}
+  .grid .face-content,.grid .back-content{padding:min(24px,7.06cqw)}
+  .grid .card-number{flex-shrink:0;font-size:min(11px,3.24cqw);line-height:1.3}
+  .grid .motif{display:block;width:min(112px,32.94cqw);height:min(112px,32.94cqw);padding:min(8px,2.35cqw) 0}
+  .grid .motif svg{display:block}
+  .grid blockquote.quote{font-size:min(calc(19px*var(--quote-scale,1)),calc(5.59cqw*var(--quote-scale,1)));line-height:1.45}
+  .grid .face-foot{flex-shrink:0;padding-top:min(12px,3.53cqw)}
+  .grid .rule{width:min(64px,18.82cqw);margin-bottom:min(12px,3.53cqw)}
+  .grid .book-title{font-size:min(18px,5.29cqw);line-height:1.25;overflow-wrap:break-word}
+  .grid .book-author{margin-top:min(2px,.59cqw);font-size:min(14px,4.12cqw);line-height:1.3;overflow-wrap:break-word}
+  .grid .book-emotion{margin-top:min(8px,2.35cqw);font-size:min(11px,3.24cqw);line-height:1.3;overflow-wrap:break-word}
+  .grid .exlibris-label{flex-shrink:0;font-size:min(11px,3.24cqw);line-height:1.3}
+  .grid .back-mono{display:block;flex-shrink:0;padding:min(12px,3.53cqw) 0}
+  .grid .monogram-md{width:min(56px,16.47cqw);height:min(56px,16.47cqw);font-size:min(30px,8.82cqw);border-width:max(.75px,min(2px,.59cqw));box-shadow:inset 0 0 0 min(3px,.88cqw) #fbf3df,inset 0 0 0 min(5px,1.47cqw) rgba(184,134,47,.55)}
+  .grid .back-name{flex-shrink:0;font-size:min(20px,5.88cqw);line-height:1.25;overflow-wrap:anywhere}
+  .grid .back-rule{flex-shrink:0;width:min(64px,18.82cqw);margin:min(12px,3.53cqw) 0}
+  .grid .annotation-wrap{padding:0 min(4px,1.18cqw);scrollbar-width:none}
+  .grid .annotation-wrap::-webkit-scrollbar{display:none}
+  .grid .annotation{font-size:min(17px,5cqw);line-height:1.65;overflow-wrap:break-word}
+  .grid .annotation.example,.grid .annotation.empty{font-size:min(16px,4.71cqw)}
+  .grid .back-meta{flex-shrink:0;margin-top:min(12px,3.53cqw);gap:min(8px,2.35cqw);font-size:min(12px,3.53cqw);line-height:1.3}
+  .grid .back-meta dd{margin-top:min(2px,.59cqw);font-size:min(15px,4.41cqw);line-height:1.3;overflow-wrap:anywhere}
+  .grid .back-actions{flex-shrink:0;flex-wrap:nowrap;margin-top:min(12px,3.53cqw);gap:min(8px,2.35cqw)}
+  .grid .btn-edit,.grid .btn-delete{min-height:min(36px,10.59cqw);padding:min(8px,2.35cqw) min(16px,4.71cqw);font-size:min(14px,4.12cqw);line-height:1.3;white-space:nowrap}
+  .grid .btn-delete{padding-inline:min(12px,3.53cqw)}
+
+  /* --- Pressione prolungata: la carta si solleva in primo piano ---
+     Tenendo premuto dito o mouse, dopo una breve pressione la carta
+     viene clonata in un livello fisso sopra la pagina: parte dalla
+     sua posizione nel mazzo e si sposta al centro ingrandendosi,
+     mentre lo sfondo si sfoca e si attenua; al rilascio torna
+     indietro e il livello si chiude. Composizione, colori e lato
+     visibile (fronte o retro) restano esattamente quelli della
+     carta nel mazzo, a ogni zoom.
+     Nitidezza: il clone è reso da subito alla larghezza finale
+     reale, non alla misura piccola del mazzo poi ingrandita con
+     transform (che il browser rasterizza sfocata). L'animazione
+     parte dalla scala inversa e arriva a scala 1, poi la
+     trasformazione viene tolta del tutto: a riposo testo, disegno
+     e illustrazione sono disegnati alla loro misura vera. Sfocato
+     resta solo lo sfondo dietro la carta. */
+  .card-scene{transition:transform .18s ease}
+  .card-scene.is-pressing{transform:scale(.965);transition-delay:.12s}
+  html.lift-open,html.lift-open body{overflow:hidden}
+  .card-lift{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;touch-action:none;overscroll-behavior:contain;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+  .card-lift[hidden]{display:none}
+  .card-lift-backdrop{position:absolute;inset:0;background:rgba(244,236,221,.52);-webkit-backdrop-filter:blur(16px) saturate(.9);backdrop-filter:blur(16px) saturate(.9);opacity:0;transition:opacity .35s ease}
+  .card-lift.is-open .card-lift-backdrop{opacity:1}
+  .card-lift-box.grid{display:block;margin:0;padding:0}
+  /* Niente will-change sul contenitore sollevato: terrebbe in vita
+     la rasterizzazione alla scala di partenza dell'animazione. */
+  .card-lift-box{position:relative;z-index:1;flex:none;transform-origin:center center;transition:transform .38s cubic-bezier(.22,.9,.28,1.06);filter:drop-shadow(0 30px 50px rgba(20,12,6,.45))}
+  .card-lift .card-scene{pointer-events:none;cursor:default}
+  .card-lift .card-tilt{will-change:auto}
+  /* Carta del mazzo sollevata: stesse proporzioni originali, ma
+     senza i tetti in px delle regole .grid (tarati sulla carta da
+     circa 340px). Qui la larghezza è già quella finale, quindi le
+     sole misure in cqw danno la composizione di prima, resa però
+     alla misura vera: citazione, disegno, titolo, autore e retro
+     nitidi anche quando la carta finale supera i 340px. */
+  .card-lift-box.grid .card-face{border-radius:5.29cqw}
+  .card-lift-box.grid .frame-inset{inset:3.53cqw;border-radius:3.53cqw}
+  .card-lift-box.grid .face-content,.card-lift-box.grid .back-content{padding:7.06cqw}
+  .card-lift-box.grid .card-number{font-size:3.24cqw}
+  .card-lift-box.grid .motif{width:32.94cqw;height:32.94cqw;padding:2.35cqw 0}
+  .card-lift-box.grid blockquote.quote{font-size:calc(5.59cqw*var(--quote-scale,1))}
+  .card-lift-box.grid .face-foot{padding-top:3.53cqw}
+  .card-lift-box.grid .rule{width:18.82cqw;margin-bottom:3.53cqw}
+  .card-lift-box.grid .book-title{font-size:5.29cqw}
+  .card-lift-box.grid .book-author{margin-top:.59cqw;font-size:4.12cqw}
+  .card-lift-box.grid .book-emotion{margin-top:2.35cqw;font-size:3.24cqw}
+  .card-lift-box.grid .exlibris-label{font-size:3.24cqw}
+  .card-lift-box.grid .back-mono{padding:3.53cqw 0}
+  .card-lift-box.grid .monogram-md{width:16.47cqw;height:16.47cqw;font-size:8.82cqw;border-width:.59cqw;box-shadow:inset 0 0 0 .88cqw #fbf3df,inset 0 0 0 1.47cqw rgba(184,134,47,.55)}
+  .card-lift-box.grid .back-name{font-size:5.88cqw}
+  .card-lift-box.grid .back-rule{width:18.82cqw;margin:3.53cqw 0}
+  .card-lift-box.grid .annotation-wrap{padding:0 1.18cqw}
+  .card-lift-box.grid .annotation{font-size:5cqw}
+  .card-lift-box.grid .annotation.example,.card-lift-box.grid .annotation.empty{font-size:4.71cqw}
+  .card-lift-box.grid .back-meta{margin-top:3.53cqw;gap:2.35cqw;font-size:3.53cqw}
+  .card-lift-box.grid .back-meta dd{margin-top:.59cqw;font-size:4.41cqw}
+  .card-lift-box.grid .back-actions{margin-top:3.53cqw;gap:2.35cqw}
+  .card-lift-box.grid .btn-edit,.card-lift-box.grid .btn-delete{min-height:10.59cqw;padding:2.35cqw 4.71cqw;font-size:4.12cqw}
+  .card-lift-box.grid .btn-delete{padding-inline:3.53cqw}
+  .card-lift-hint{position:absolute;z-index:1;left:50%;transform:translateX(-50%);bottom:max(1.25rem,env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));margin:0;padding:.45rem 1rem;border-radius:999px;background:rgba(251,246,234,.88);color:#2b2118;box-shadow:0 6px 18px rgba(43,33,24,.18);font-size:.8125rem;font-weight:600;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .3s ease .12s;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+  .card-lift.is-open .card-lift-hint{opacity:1}
+  @media (prefers-reduced-motion: reduce){
+    .card-scene,.card-lift-backdrop,.card-lift-box,.card-lift-hint{transition:none}
+    .card-scene.is-pressing{transform:none}
+  }
+
+  /* --- Sfoglia il mazzo: deck in primo piano ---
+     Cliccando «Sfoglia il mazzo» le carte vengono portate davanti
+     alla pagina: una grande al centro, le vicine appena visibili ai
+     lati, da sfogliare lateralmente una a una. La sfocatura sta solo
+     sullo sfondo chiaro originario, su un livello separato dietro le
+     carte (come per la pressione prolungata): le carte in primo
+     piano restano nitide, a colori pieni, senza patina, disegnate
+     alla loro misura finale reale. Dentro, la stessa composizione
+     originale in proporzione alla carta (misure in cqw senza tetti
+     in px, come la carta sollevata), con motivo e monogramma in
+     misura grande. */
+  .deck-browser{position:fixed;inset:0;z-index:40;touch-action:pan-y;overscroll-behavior:contain;-webkit-touch-callout:none}
+  .deck-browser[hidden]{display:none}
+  .deck-backdrop{position:absolute;inset:0;background:rgba(244,236,221,.58);-webkit-backdrop-filter:blur(16px) saturate(.92);backdrop-filter:blur(16px) saturate(.92);animation:deck-backdrop-in .3s ease-out}
+  .deck-browser-inner{position:relative;z-index:1;display:flex;flex-direction:column;height:100%}
+  .deck-top{padding-top:env(safe-area-inset-top,0px)}
+  .deck-top-row{margin:0 auto;width:100%;max-width:48rem;display:flex;align-items:center;justify-content:space-between;gap:.75rem;padding:.75rem max(1rem,env(safe-area-inset-right,0px)) 0 max(1rem,env(safe-area-inset-left,0px))}
+  .deck-title{font-family:var(--serif);font-size:1.25rem;color:var(--text);margin:0}
+  .deck-close{display:inline-flex;align-items:center;gap:.375rem;min-height:2.75rem;border-radius:999px;border:1px solid var(--border);background:var(--surface);padding:.625rem 1rem;font-weight:600;color:var(--accent);box-shadow:0 2px 8px rgba(43,33,24,.12)}
+  .deck-middle{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
+  .deck-stage{--deck-card-w:min(80vw,440px);position:relative;width:min(100%,calc(var(--deck-card-w) + 7rem));height:calc(var(--deck-card-w)*1.4 + 3rem);overflow:hidden;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+  @supports (height:100dvh){
+    /* La carta centrale sta sempre nello schermo, con spazio per
+       barra superiore, contatore e frecce. */
+    .deck-stage{--deck-card-w:min(80vw,440px,calc((100dvh - 215px)*5/7))}
+  }
+  .deck-card-slot{position:absolute;left:50%;top:50%;width:var(--deck-card-w);transition:transform .34s cubic-bezier(.22,.9,.28,1),opacity .34s ease}
+  .deck-card-slot.grid{display:block;margin:0;padding:0}
+  .deck-stage.is-dragging .deck-card-slot{transition:none}
+  .deck-card-enter{animation:deck-card-in .42s cubic-bezier(.2,.9,.3,1.08) both}
+  @keyframes deck-backdrop-in{from{opacity:0}to{opacity:1}}
+  @keyframes deck-card-in{from{opacity:0;transform:translateY(28px) scale(.94)}to{opacity:1;transform:translateY(0) scale(1)}}
+  .deck-bottom{padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+  .deck-bottom-inner{margin:0 auto;width:100%;max-width:48rem;display:flex;flex-direction:column;align-items:center;gap:.375rem;padding:0 max(1rem,env(safe-area-inset-right,0px)) .75rem max(1rem,env(safe-area-inset-left,0px))}
+  .deck-controls{display:flex;align-items:center;gap:1rem}
+  .deck-arrow{display:flex;align-items:center;justify-content:center;width:3rem;height:3rem;border-radius:999px;border:1px solid var(--border);background:var(--surface);font-size:1.5rem;font-weight:600;color:var(--accent);box-shadow:0 2px 8px rgba(43,33,24,.12)}
+  .deck-arrow:disabled{opacity:.35;cursor:default}
+  .deck-counter{min-width:7.5rem;margin:0;border-radius:999px;border:1px solid var(--border);background:var(--surface);padding:.625rem 1rem;text-align:center;font-weight:600;white-space:nowrap;color:var(--text);box-shadow:0 2px 8px rgba(43,33,24,.12)}
+  .deck-hint{margin:0;text-align:center;font-size:.875rem;color:var(--dim)}
+  /* Composizione in proporzione pura alla larghezza della carta in
+     primo piano, senza i tetti in px tarati sulla carta del mazzo. */
+  .deck-card-slot.grid .card-face{border-radius:5.29cqw}
+  .deck-card-slot.grid .frame-inset{inset:3.53cqw;border-radius:3.53cqw}
+  .deck-card-slot.grid .face-content,.deck-card-slot.grid .back-content{padding:7.06cqw}
+  .deck-card-slot.grid .card-number{font-size:3.24cqw}
+  .deck-card-slot.grid .motif{width:32.94cqw;height:32.94cqw;padding:2.35cqw 0}
+  .deck-card-slot.grid .motif.large{width:32.1cqw;height:32.1cqw}
+  .deck-card-slot.grid blockquote.quote{font-size:calc(5.59cqw*var(--quote-scale,1))}
+  .deck-card-slot.grid .face-foot{padding-top:3.53cqw}
+  .deck-card-slot.grid .rule{width:18.82cqw;margin-bottom:3.53cqw}
+  .deck-card-slot.grid .book-title{font-size:5.29cqw}
+  .deck-card-slot.grid .book-title.large{font-size:4.46cqw}
+  .deck-card-slot.grid .book-author{margin-top:.59cqw;font-size:4.12cqw}
+  .deck-card-slot.grid .book-emotion{margin-top:2.35cqw;font-size:3.24cqw}
+  .deck-card-slot.grid .exlibris-label{font-size:3.24cqw}
+  .deck-card-slot.grid .back-mono{padding:3.53cqw 0}
+  .deck-card-slot.grid .monogram-lg{width:21.4cqw;height:21.4cqw;font-size:10.7cqw;border-width:.59cqw;box-shadow:inset 0 0 0 .88cqw #fbf3df,inset 0 0 0 1.47cqw rgba(184,134,47,.55)}
+  .deck-card-slot.grid .back-name{font-size:5.88cqw}
+  .deck-card-slot.grid .back-rule{width:18.82cqw;margin:3.53cqw 0}
+  .deck-card-slot.grid .annotation-wrap{padding:0 1.18cqw}
+  .deck-card-slot.grid .annotation{font-size:5cqw}
+  .deck-card-slot.grid .annotation.example,.deck-card-slot.grid .annotation.empty{font-size:4.71cqw}
+  .deck-card-slot.grid .back-meta{margin-top:3.53cqw;gap:2.35cqw;font-size:3.53cqw}
+  .deck-card-slot.grid .back-meta dd{margin-top:.59cqw;font-size:4.41cqw}
+  .deck-card-slot.grid .back-actions{margin-top:3.53cqw;gap:2.35cqw}
+  .deck-card-slot.grid .btn-edit,.deck-card-slot.grid .btn-delete{min-height:max(2.75rem,10.59cqw);padding:.5rem 1.25rem;font-size:max(.875rem,4.12cqw)}
+  @media (prefers-reduced-motion: reduce){
+    .deck-backdrop,.deck-card-enter{animation:none}
+    .deck-card-slot{transition:none}
+  }
+
+  .mazzo-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:.75rem}
+  .mazzo-title-row{display:flex;flex-wrap:wrap;align-items:baseline;gap:.375rem .625rem}
+  .mazzo-stats{margin:0;font-size:1rem;color:var(--dim);white-space:nowrap}
+  .mazzo-stats strong{font-family:var(--serif);font-size:1.25rem;font-weight:500;color:var(--text)}
+  .search-box{width:100%}
+  @media(min-width:640px){.search-box{width:18rem}}
+  label.field-label,.field-label{display:block;font-size:.875rem;font-weight:600;color:var(--text)}
+  .input{width:100%;border-radius:.75rem;border:1px solid var(--border);background:var(--surface);padding:.625rem .875rem;font-size:1rem;color:var(--text);outline:none;font-family:inherit;margin-top:.375rem}
+  .input:focus{box-shadow:0 0 0 2px var(--gold)}
+  textarea.input{resize:vertical}
+  .chips{margin-top:1rem;display:flex;flex-wrap:wrap;gap:.5rem}
+  .chip{border-radius:999px;border:1px solid var(--border);background:var(--surface);color:var(--text);padding:.5rem 1rem;font-size:.875rem;font-weight:600}
+  .chip[aria-pressed="true"]{border-color:var(--accent);background:var(--accent);color:var(--on-accent)}
+  /* Ingrandimento / riduzione del mazzo sul telefono: pulsanti chiari
+     vicino alle carte. Ingrandire = carte più grandi, meno per riga;
+     ridurre = carte più piccole, più per riga. Il livello scelto è
+     ricordato. Sul desktop i controlli non compaiono e il mazzo resta
+     com'era. */
+  .zoom-tools{display:none;margin-top:1.25rem;flex-wrap:wrap;align-items:center;gap:.5rem 1rem}
+  .zoom-label{font-size:.875rem;font-weight:600;color:var(--dim)}
+  .zoom-control{display:inline-flex;align-items:stretch;border:1px solid var(--border);background:var(--surface);border-radius:999px;padding:.25rem;box-shadow:0 4px 14px rgba(43,33,24,.08)}
+  .zoom-btn{display:inline-flex;align-items:center;justify-content:center;gap:.375rem;border:none;background:none;color:var(--text);border-radius:999px;padding:.5rem 1rem;font-size:.875rem;font-weight:600;white-space:nowrap}
+  .zoom-btn .zoom-sign{font-family:var(--serif);font-size:1.125rem;line-height:1;color:var(--accent)}
+  .zoom-btn:hover:not(:disabled){background:rgba(184,134,47,.16)}
+  .zoom-btn:focus-visible{box-shadow:0 0 0 3px var(--gold);outline:none}
+  .zoom-btn:disabled{opacity:.38;cursor:default}
+  .zoom-value{display:inline-flex;align-items:center;justify-content:center;min-width:6rem;padding:0 .5rem;font-family:var(--serif);font-size:1rem;color:var(--text);border-left:1px solid var(--border);border-right:1px solid var(--border);white-space:nowrap}
+  .grid{margin:2rem 0 0;padding:0;list-style:none;display:grid;grid-template-columns:1fr;gap:2rem}
+  @media(min-width:520px){.grid{grid-template-columns:repeat(2,1fr)}}
+  @media(min-width:1024px){.grid{grid-template-columns:repeat(3,1fr)}}
+  .grid li{margin:0 auto;width:100%;max-width:380px}
+  /* Livelli di zoom del mazzo sul telefono (data-cols = carte per
+     riga): il livello di partenza è 3, come finora. A 4 per riga le
+     carte sono una vetrina e l'interno si ridimensiona in proporzione
+     (misure nella sezione telefono qui sotto); a 2 o 1 per riga la
+     carta cresce fino a misura piena. Da 640px in su queste regole
+     non valgono: schermi intermedi e desktop restano come prima. */
+  @media(max-width:639px){
+    .grid[data-cols="1"]{grid-template-columns:1fr}
+    .grid[data-cols="2"]{grid-template-columns:repeat(2,1fr)}
+    .grid[data-cols="3"]{grid-template-columns:repeat(3,1fr)}
+    .grid[data-cols="4"]{grid-template-columns:repeat(4,1fr)}
+  }
+  .empty-box{margin-top:2.5rem;border:1px dashed var(--border);background:var(--surface);border-radius:1.5rem;padding:2.5rem 1.5rem;text-align:center}
+  .empty-box .serif{font-size:1.5rem;margin:0}
+  .empty-box p{max-width:24rem;margin:.5rem auto 0;font-size:.875rem;color:var(--dim);line-height:1.55}
+  .empty-box .btn{margin-top:1rem}
+
+  .add-wrap{max-width:48rem;margin:0 auto}
+  .add-open{margin-top:1.25rem;width:100%;border:1px dashed var(--gold);background:var(--surface);border-radius:1.5rem;padding:2rem 1.5rem;text-align:center;color:var(--text)}
+  .add-open .serif{font-size:1.5rem;display:block}
+  .add-open span.sub2{margin-top:.25rem;display:block;font-size:.875rem;color:var(--dim)}
+  form.card-form{margin-top:1.5rem;display:grid;gap:2rem;border:1px solid var(--border);background:var(--surface);border-radius:1.5rem;padding:1.25rem}
+  @media(min-width:640px){form.card-form{padding:1.75rem}}
+  @media(min-width:768px){form.card-form{grid-template-columns:1fr 300px}}
+  .form-fields{display:flex;flex-direction:column;gap:1rem;min-width:0}
+  .form-2col{display:grid;gap:1rem}
+  @media(min-width:640px){.form-2col{grid-template-columns:1fr 1fr}.form-2col .span2{grid-column:span 2}}
+  .hint{margin-top:.375rem;font-size:.75rem;color:var(--dim)}
+  fieldset{border:none;margin:0;padding:0;min-width:0}
+  legend{padding:0}
+  .palette-row{margin-top:.5rem;display:flex;flex-wrap:wrap;gap:.5rem}
+  .palette-btn{display:flex;align-items:center;gap:.5rem;border-radius:999px;border:1px solid var(--border);background:none;color:var(--text);padding:.5rem .75rem;font-size:.875rem;font-weight:600}
+  .palette-btn[aria-pressed="true"]{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold)}
+  .swatch{width:1.25rem;height:1.25rem;border-radius:999px;border:1px solid rgba(0,0,0,.1);flex-shrink:0}
+  .image-help{margin-top:.375rem;font-size:.875rem;line-height:1.6;color:var(--dim)}
+  .image-row{margin-top:.75rem;display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
+  .file-label{display:inline-flex;align-items:center;min-height:2.25rem;cursor:pointer;border-radius:999px;background:var(--accent);color:var(--on-accent);padding:.625rem 1rem;font-size:.875rem;font-weight:600}
+  .btn-remove-img{background:none;border:none;border-radius:999px;padding:.625rem .75rem;font-size:.875rem;font-weight:600;color:#8a3b3b;text-decoration:underline;text-underline-offset:4px}
+  .image-msg{margin-top:.5rem;font-size:.875rem;font-weight:600;color:var(--accent)}
+  .form-error{border-radius:.75rem;background:rgba(138,43,43,.1);padding:.75rem 1rem;font-size:.875rem;font-weight:600;color:var(--danger);margin:0}
+  .form-actions{display:flex;flex-wrap:wrap;gap:.5rem;padding-top:.25rem}
+  .preview-label{margin:0 0 .75rem;font-size:.875rem;font-weight:600;color:var(--dim)}
+  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+
+  footer{max-width:42rem;margin:4rem auto 0;text-align:center;font-size:.875rem;color:var(--dim);line-height:1.6}
+  footer .rule{background:var(--gold);width:6rem;margin:0 auto 1rem}
+  footer .motto{font-family:var(--serif);font-size:1rem;font-style:italic;color:var(--text);margin:0}
+  footer p{margin:.5rem 0 0}
+  footer .backup-tools{margin-top:1.25rem}
+  footer .backup-guide{max-width:36rem;margin:1.75rem auto 0;text-align:left;font-weight:400;border:1px solid var(--gold);background:var(--surface);border-radius:1rem;padding:.25rem 1rem;box-shadow:0 6px 18px rgba(43,33,24,.12)}
+  footer .backup-guide summary{display:flex;align-items:center;justify-content:space-between;gap:.875rem;cursor:pointer;list-style:none;border-radius:.75rem;padding:.875rem .25rem;min-height:3.25rem}
+  footer .backup-guide summary::-webkit-details-marker{display:none}
+  footer .backup-guide summary::after{content:"";flex-shrink:0;width:.65rem;height:.65rem;border-right:2.5px solid var(--accent);border-bottom:2.5px solid var(--accent);transform:rotate(45deg) translate(-2px,-2px);transition:transform .3s ease}
+  footer .backup-guide[open] summary::after{transform:rotate(225deg) translate(-2px,-2px)}
+  footer .backup-guide summary:hover h3{color:var(--accent)}
+  footer .backup-guide summary:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+  footer .backup-guide h3{font-family:var(--serif);font-weight:400;font-size:1.1875rem;line-height:1.35;color:var(--text);margin:0;text-align:left;text-wrap:balance;transition:color .2s ease}
+  footer .backup-guide-body{margin-top:.25rem;padding-bottom:1rem;border-top:1px solid var(--border);padding-top:.875rem}
+  footer .backup-guide[open] .backup-guide-body{animation:guide-open .35s ease}
+  @keyframes guide-open{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+  @media (prefers-reduced-motion: reduce){
+    footer .backup-guide[open] .backup-guide-body{animation:none}
+    footer .backup-guide summary::after,footer .backup-guide h3{transition:none}
+  }
+  footer .backup-guide ol{margin:0;padding-left:1.375rem}
+  footer .backup-guide li{margin:.375rem 0;padding-left:.25rem}
+  footer .backup-guide li::marker{color:var(--gold);font-weight:400}
+  footer .backup-warning{margin-top:.875rem}
+  footer .backup-warning strong{color:var(--text);font-weight:400}
+  footer .export-result{max-width:36rem;margin:1rem auto 0;border:1px solid var(--gold);background:var(--surface);border-radius:1rem;padding:1rem;font-weight:400}
+  footer .export-result p{margin:0}
+  footer .export-result .backup-tools{margin-top:.75rem}
+
+  .overlay{position:fixed;inset:0;z-index:50;display:flex;align-items:flex-end;justify-content:center;background:rgba(111,91,67,.38);padding:1rem;padding-bottom:max(1rem,env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+  @media(min-width:640px){.overlay{align-items:center}}
+  .overlay[hidden]{display:none}
+  .dialog{width:100%;max-width:28rem;border-radius:1.5rem;background:var(--surface);color:var(--text);padding:1.5rem;box-shadow:0 24px 60px rgba(0,0,0,.35)}
+  .dialog.wide{max-width:32rem;max-height:92vh;overflow-y:auto}
+  .dialog h2{font-size:1.5rem}
+  .dialog .quote-line{font-family:var(--serif);font-style:italic;font-size:15px;color:var(--dim);margin-top:.5rem;line-height:1.55}
+  .dialog-preview{margin:1.25rem auto 0;width:100%;max-width:230px}
+  .dialog-preview-caption{margin-top:.5rem;text-align:center;font-size:.75rem;color:var(--dim)}
+  .dialog .form-fields{margin-top:1.25rem}
+  .dialog-actions{margin-top:1.5rem;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:.5rem}
+  .btn-danger{background:#8a2b2b;color:#fff}
+  .btn-ghost{border-color:var(--border)}
+  [hidden]{display:none !important}
+
+  /* ---------- Telefono ----------
+     Stessa pagina, stessi contenuti: sul telefono cambiano solo le
+     misure. Obiettivi: niente scorrimento laterale, pulsanti comodi
+     da toccare col dito (almeno 48px), campi a 16px così iOS non
+     ingrandisce la pagina quando li tocchi, la carta pescata intera
+     sullo schermo insieme al suo pulsante, e i dialoghi come fogli
+     a tutto schermo con le azioni sempre raggiungibili in basso,
+     anche con la tastiera aperta. */
+  html,body{overflow-x:clip}
+  body{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+  button,a,input,select,textarea,label,summary{touch-action:manipulation}
+  .quote,.book-title,.book-author,.back-name,.deck-name,.annotation{overflow-wrap:break-word}
+  .annotation-wrap{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+  .overlay{overscroll-behavior:contain}
+  .dialog.wide{max-height:92dvh}
+  .dialog-actions{position:sticky;bottom:-1.5rem;margin:1.5rem -1.5rem -1.5rem;padding:.875rem 1.5rem calc(.875rem + env(safe-area-inset-bottom,0px));background:var(--surface);border-top:1px solid var(--border);border-radius:0 0 1.5rem 1.5rem;z-index:2}
+  @media (hover:none){
+    /* Col dito niente tilt: la carta resta ferma sotto il tocco e il
+       riflesso olografico resta presente ma fermo, senza consumare
+       batteria con nove animazioni contemporanee nel mazzo. */
+    .card-tilt{transition:none;will-change:auto}
+    .card-holo::after{animation:none}
+    .btn:active,.chip:active,.palette-btn:active,.file-label:active{transform:scale(.97)}
+  }
+  @media (max-width:639px){
+    main{padding:1rem max(1rem,env(safe-area-inset-right,0px)) 3rem max(1rem,env(safe-area-inset-left,0px))}
+    section{margin-top:2.75rem}
+    section.draw{margin-top:2.25rem}
+    h1{font-size:1.9rem}
+    h2{font-size:1.6rem}
+    .lede{font-size:.95rem}
+    /* Azioni principali affiancate a tutta larghezza, alte da dito */
+    .actions{gap:.625rem}
+    .actions .btn{flex:1 1 0;min-height:3.25rem;padding:.75rem .5rem;white-space:nowrap}
+    .owner-tools{display:grid;grid-template-columns:1fr auto;gap:.5rem;text-align:left}
+    .owner-tools label{grid-column:1/-1;text-align:center}
+    .owner-tools input{max-width:none;min-height:3rem}
+    .owner-tools .btn{min-height:3rem;padding:.625rem 1.1rem;white-space:nowrap}
+    .owner-hint{grid-column:1/-1;text-align:center}
+    /* La carta pescata sta intera sullo schermo, pulsante incluso */
+    .draw-wrap{max-width:min(24rem,calc(58svh * 5 / 7))}
+    .draw-btn{width:100%;min-height:3.25rem;font-size:1rem}
+    .motif.large{width:7rem;height:7rem}
+    /* Mazzo: come sul PC, le carte stanno affiancate in griglia.
+       L'interno non ha misure speciali per il telefono: segue la
+       composizione originale in proporzione alla carta (vedi la
+       sezione .grid qui sopra), così il disegno resta ben visibile
+       e il testo non lo copre. */
+    .grid{grid-template-columns:repeat(3,1fr);gap:1rem .625rem;margin-top:1.5rem}
+    .grid li{max-width:none}
+    .face-content,.back-content{padding:1.25rem}
+    .motif{width:5.5rem;height:5.5rem}
+    .back-actions{gap:.625rem}
+    .btn-edit,.btn-delete{min-height:2.75rem;padding:.625rem 1.1rem}
+    /* Ricerca e filtri comodi da toccare */
+    .mazzo-head{gap:1rem}
+    .search-box .input{min-height:3rem}
+    .chips{gap:.5rem}
+    .chip{min-height:2.75rem;padding:.625rem 1rem}
+    /* Modulo di aggiunta: anteprima contenuta e azioni sempre
+       raggiungibili in basso mentre scorri i campi */
+    form.card-form{padding:1rem;gap:1.5rem;border-radius:1.25rem}
+    #add-preview{max-width:16.5rem;margin:0 auto}
+    .preview-label{text-align:center}
+    form.card-form .input,.dialog .input{min-height:3rem}
+    form.card-form textarea.input,.dialog textarea.input{min-height:0}
+    .palette-btn{min-height:2.75rem}
+    .image-row .btn,.file-label{min-height:3rem}
+    .btn-remove-img{min-height:3rem}
+    .form-actions{position:sticky;bottom:max(.75rem,env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));z-index:5;background:var(--surface);border:1px solid var(--border);border-radius:999px;padding:.375rem;box-shadow:0 10px 28px rgba(43,33,24,.22)}
+    .form-actions .btn{flex:1 1 0;min-height:3rem;padding:.625rem .5rem;font-size:.95rem;white-space:nowrap}
+    .add-open{padding:1.5rem 1rem}
+    /* Dialoghi a foglio intero: niente margini sprecati, scorrimento
+       interno, azioni incollate in basso sopra la tastiera */
+    .overlay{padding:0}
+    .dialog{max-width:none;max-height:92dvh;overflow-y:auto;border-radius:1.5rem 1.5rem 0 0;padding:1.25rem max(1.25rem,env(safe-area-inset-right,0px)) 1.25rem max(1.25rem,env(safe-area-inset-left,0px));-webkit-overflow-scrolling:touch}
+    .dialog.wide{height:100dvh;max-height:100dvh;border-radius:0}
+    .dialog-preview{max-width:11.5rem;--quote-size:13px}
+    .dialog-preview .face-content,.dialog-preview .back-content{padding:1rem}
+    .dialog-preview .motif{width:3.25rem;height:3.25rem}
+    .dialog-preview .book-title{font-size:1rem}
+    #add-preview .motif{width:4.5rem;height:4.5rem}
+    .dialog-actions{bottom:-1.25rem;margin:1.5rem -1.25rem -1.25rem;padding:.75rem 1.25rem calc(.75rem + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));border-radius:0}
+    .dialog-actions .btn{flex:1 1 0;min-height:3.25rem;padding:.625rem .5rem;white-space:nowrap}
+    /* Backup in fondo: pulsanti grandi e affiancati */
+    footer{margin-top:3rem}
+    .backup-tools{gap:.625rem}
+    .backup-tools .btn{min-height:3rem;padding:.625rem 1.1rem}
+    footer .backup-guide summary{min-height:3.5rem}
+  }
+  @media (max-width:639px){
+    /* Controlli di zoom a tutta larghezza, comodi da toccare */
+    .zoom-tools{display:flex;flex-direction:column;align-items:stretch;gap:.45rem;margin-top:1rem}
+    .zoom-control{display:flex}
+    .zoom-btn{flex:1 1 0;min-height:3rem;padding:.625rem .5rem;font-size:.9375rem}
+    .zoom-value{min-width:5.75rem;font-size:1.0625rem}
+    /* Livelli di zoom: cambia solo quante carte stanno in una riga
+       (e quindi quanto sono grandi). Dentro, ogni carta conserva
+       esattamente la stessa composizione originale in scala, dal
+       livello più compatto a quello a misura piena. */
+    .grid[data-cols="2"]{gap:1.25rem .75rem}
+    .grid[data-cols="1"]{gap:1.75rem}
+    .grid[data-cols="1"] li{max-width:24rem}
+    .grid[data-cols="4"]{gap:.85rem .45rem}
+  }
+  @media (max-width:360px){
+    /* Schermi stretti: la griglia resta a tre colonne; l'interno
+       delle carte si riduce da solo, in proporzione. */
+    .grid{gap:.85rem .5rem}
+    .actions .btn{font-size:.9rem}
+    .owner-tools{grid-template-columns:1fr}
+    .owner-tools .btn{width:100%}
+  }
+  /* Telefono in orizzontale: carte contenute in altezza, mazzo a
+     due colonne già previsto dai 520px in su */
+  @media (orientation:landscape) and (max-height:500px){
+    .draw-wrap{max-width:min(20rem,calc(72svh * 5 / 7))}
+    section{margin-top:2rem}
+    .dialog-preview{max-width:10rem}
+  }
+</style>
+</head>
+<body>
+<main>
+  <header class="intro">
+    <p class="kicker">Ex-libris digitale</p>
+    <h1>Le tue citazioni, come carte da collezione</h1>
+    <p class="lede">Davanti c'è il libro, dietro ci sei tu. Tocca una carta per girarla: sul retro trovi la tua annotazione, la pagina e la data.</p>
+    <div class="actions">
+      <button type="button" class="btn btn-primary" id="open-add-top">+ Nuova citazione</button>
+      <button type="button" class="btn btn-outline" id="browse-deck" aria-haspopup="dialog">Sfoglia il mazzo</button>
+    </div>
+    <form class="owner-tools" id="owner-form">
+      <label for="owner-name">Il tuo nome</label>
+      <input id="owner-name" type="text" placeholder="Es. Anna" autocomplete="name" autocapitalize="words" enterkeyhint="done" maxlength="60" />
+      <button type="button" class="btn btn-primary btn-small" id="owner-save">Salva nome</button>
+      <p class="owner-hint" id="owner-hint"></p>
+    </form>
+  </header>
+
+  <p class="notice" id="notice" role="status" hidden></p>
+
+  <section class="draw" aria-labelledby="pesca-title">
+    <div class="draw-wrap">
+      <h2 id="pesca-title">Pesca dal mazzo</h2>
+      <p class="sub">Una carta a sorpresa dal tuo mazzo, da rileggere oggi.</p>
+      <div class="draw-stage" id="draw-stage"></div>
+      <button type="button" class="btn btn-primary draw-btn" id="draw-btn">Pesca una carta</button>
+      <p class="draw-caption" id="draw-caption" hidden></p>
+    </div>
+  </section>
+
+  <section id="mazzo" aria-labelledby="mazzo-title">
+    <div class="mazzo-head">
+      <div>
+        <div class="mazzo-title-row">
+          <h2 id="mazzo-title">Il mazzo</h2>
+          <p class="mazzo-stats" id="mazzo-stats" aria-live="polite"></p>
+        </div>
+        <p class="sub" id="mazzo-count"></p>
+      </div>
+      <div class="search-box">
+        <label class="field-label" for="cerca">Cerca per autore, libro o emozione</label>
+        <input class="input" id="cerca" type="search" placeholder="Es. Kafka, amore, rosa…" autocomplete="off" autocapitalize="off" enterkeyhint="search" />
+      </div>
+    </div>
+    <div class="chips" id="emotion-chips" role="group" aria-label="Filtra per emozione o tema"></div>
+    <div class="zoom-tools">
+      <span class="zoom-label" id="zoom-label">Dimensione delle carte</span>
+      <div class="zoom-control" role="group" aria-labelledby="zoom-label">
+        <button type="button" class="zoom-btn" id="zoom-out" aria-label="Riduci le carte: più carte per riga"><span class="zoom-sign" aria-hidden="true">−</span> Riduci</button>
+        <span class="zoom-value" id="zoom-value" aria-live="polite">3 per riga</span>
+        <button type="button" class="zoom-btn" id="zoom-in" aria-label="Ingrandisci le carte: meno carte per riga">Ingrandisci <span class="zoom-sign" aria-hidden="true">+</span></button>
+      </div>
+    </div>
+    <div id="grid-wrap"></div>
+  </section>
+
+  <section id="aggiungi" aria-labelledby="aggiungi-title">
+    <div class="add-wrap">
+      <h2 id="aggiungi-title">Aggiungi una citazione</h2>
+      <p class="sub">Dieci secondi: la frase, il libro, e perché ti ha colpito. Il resto può aspettare.</p>
+      <button type="button" class="add-open" id="open-add">
+        <span class="serif">+ Una nuova carta per il mazzo</span>
+        <span class="sub2">Citazione, libro, annotazione, palette o illustrazione tua: la vedi nascere in anteprima.</span>
+      </button>
+      <form class="card-form" id="add-form" hidden novalidate>
+        <div class="form-fields">
+          <div>
+            <label class="field-label" for="add-quote">Citazione *</label>
+            <textarea class="input serif" id="add-quote" rows="3" placeholder="La frase esatta, come sta sulla pagina…" style="font-size:1.125rem"></textarea>
+          </div>
+          <div class="form-2col">
+            <div>
+              <label class="field-label" for="add-book">Libro *</label>
+              <input class="input" id="add-book" placeholder="Es. Il deserto dei Tartari" />
+            </div>
+            <div>
+              <label class="field-label" for="add-author">Autore *</label>
+              <input class="input" id="add-author" placeholder="Es. Dino Buzzati" />
+            </div>
+            <div>
+              <label class="field-label" for="add-page">Pagina</label>
+              <input class="input" id="add-page" placeholder="Es. 104" />
+            </div>
+            <div>
+              <label class="field-label" for="add-date">Data</label>
+              <input class="input" id="add-date" type="date" />
+            </div>
+            <div class="span2">
+              <label class="field-label" for="add-emotion">Emozione o tema</label>
+              <input class="input" id="add-emotion" placeholder="Es. Nostalgia" list="emozioni-suggerite" />
+              <datalist id="emozioni-suggerite"></datalist>
+            </div>
+          </div>
+          <div>
+            <label class="field-label" for="add-annotation">La tua annotazione</label>
+            <textarea class="input serif" id="add-annotation" rows="3" placeholder="Perché questa frase ti ha colpito? Dove eri, che momento era?"></textarea>
+            <p class="hint">È la parte che rende la carta tua: finisce sul retro, nell'ex-libris.</p>
+          </div>
+          <fieldset>
+            <legend class="field-label">Palette del libro</legend>
+            <div class="palette-row" data-palette-picker="add"></div>
+          </fieldset>
+          <fieldset>
+            <legend class="field-label">Oppure un'illustrazione tua</legend>
+            <p class="image-help">Copia il prompt (in inglese, costruito da citazione e libro), incollalo in un generatore di immagini e carica qui il risultato: diventa lo sfondo del fronte, al posto della palette.</p>
+            <div class="image-row">
+              <button type="button" class="btn btn-outline" data-copy-prompt="add" style="padding:.625rem 1rem;font-size:.875rem">Copia prompt immagine</button>
+              <label class="file-label" for="add-image-file" data-file-label="add">Carica immagine</label>
+              <input class="sr-only" id="add-image-file" type="file" accept="image/*" aria-label="Carica immagine della carta" data-image-file="add" />
+              <button type="button" class="btn-remove-img" data-remove-image="add" hidden>Rimuovi immagine</button>
+            </div>
+            <p class="image-msg" data-image-msg="add" role="status" hidden></p>
+            <textarea class="input" data-prompt-fallback="add" rows="5" readonly hidden aria-label="Prompt immagine da copiare manualmente" style="font-size:1rem"></textarea>
+          </fieldset>
+          <div>
+            <label class="field-label" for="add-motif">Motivo inciso</label>
+            <select class="input" id="add-motif"></select>
+          </div>
+          <p class="form-error" id="add-error" role="alert" hidden></p>
+          <div class="form-actions">
+            <button type="button" class="btn btn-primary" id="add-save" style="padding:.75rem 1rem">Aggiungi al mazzo</button>
+            <button type="button" class="btn btn-ghost" id="add-cancel" style="padding:.75rem 1rem">Annulla</button>
+          </div>
+        </div>
+        <div>
+          <p class="preview-label">Anteprima · girala per vedere il retro</p>
+          <div id="add-preview"></div>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <footer>
+    <div class="rule"></div>
+    <p class="motto">«Davanti c'è il libro, dietro ci sei tu.»</p>
+    <p>Le annotazioni segnate come esempio sono segnaposto: sostituiscile con i tuoi ricordi, carta dopo carta.</p>
+    <details class="backup-guide">
+      <summary><h3>Come portare il mazzo sul telefono o su un altro dispositivo</h3></summary>
+      <div class="backup-guide-body">
+        <ol>
+          <li>Tocca «Esporta backup»: si scarica un file JSON con carte, annotazioni, immagini e nome.</li>
+          <li>Porta quel file sul telefono (AirDrop, iCloud Drive, Google Drive, email o WhatsApp) e salvalo nell'app File.</li>
+          <li>Sul telefono apri il link di questa pagina, scorri in fondo e tocca «Importa backup».</li>
+          <li>Seleziona il file JSON, controlla la conferma con il numero di carte e conferma: trovi lo stesso mazzo, nome incluso.</li>
+        </ol>
+        <p class="backup-warning"><strong>Attenzione:</strong> l'importazione sostituisce il mazzo presente sul dispositivo. Se lì hai già carte che non vuoi perdere, esporta prima anche il backup da quel dispositivo.</p>
+      </div>
+    </details>
+    <!-- Il riquadro del backup pronto sta sopra i pulsanti, non sotto:
+         in fondo alla pagina, sotto i pulsanti finirebbe fuori schermo
+         sul telefono e premere «Esporta backup» sembrerebbe non fare
+         niente. Sopra, compare dove già stai guardando. -->
+    <div class="export-result" id="export-result" hidden>
+      <p id="export-result-text" role="status"></p>
+      <div class="backup-tools">
+        <a class="btn btn-primary btn-small" id="export-download-link" href="#" download>Scarica il file di backup</a>
+        <button type="button" class="btn btn-outline btn-small" id="export-share" hidden>Condividi / salva il backup</button>
+      </div>
+    </div>
+    <div class="backup-tools" aria-label="Backup del mazzo">
+      <span>Backup del mazzo:</span>
+      <button type="button" class="btn btn-outline btn-small" id="export-backup">Esporta backup</button>
+      <input class="sr-only" id="import-backup-file" type="file" accept="application/json,.json" aria-label="Importa backup JSON" />
+      <label class="btn btn-outline btn-small" for="import-backup-file">Importa backup</label>
+    </div>
+  </footer>
+</main>
+
+<div class="overlay" id="edit-overlay" hidden>
+  <form class="dialog wide" id="edit-form" role="dialog" aria-modal="true" aria-labelledby="edit-title" novalidate>
+    <h2 id="edit-title">Modifica carta</h2>
+    <p class="quote-line" id="edit-quote-line"></p>
+    <div class="dialog-preview" id="edit-preview"></div>
+    <p class="dialog-preview-caption">Anteprima · girala per vedere il retro</p>
+    <div class="form-fields">
+      <div>
+        <label class="field-label" for="edit-quote">Citazione *</label>
+        <textarea class="input serif" id="edit-quote" rows="3"></textarea>
+      </div>
+      <div class="form-2col">
+        <div>
+          <label class="field-label" for="edit-book">Libro *</label>
+          <input class="input" id="edit-book" />
+        </div>
+        <div>
+          <label class="field-label" for="edit-author">Autore *</label>
+          <input class="input" id="edit-author" />
+        </div>
+        <div>
+          <label class="field-label" for="edit-page">Pagina</label>
+          <input class="input" id="edit-page" placeholder="Es. 104" />
+        </div>
+        <div>
+          <label class="field-label" for="edit-date">Data</label>
+          <input class="input" id="edit-date" type="date" />
+        </div>
+        <div class="span2">
+          <label class="field-label" for="edit-emotion">Emozione o tema</label>
+          <input class="input" id="edit-emotion" list="emozioni-suggerite" />
+        </div>
+      </div>
+      <div>
+        <label class="field-label" for="edit-annotation">La tua annotazione</label>
+        <textarea class="input serif" id="edit-annotation" rows="4" placeholder="Perché questa frase ti ha colpito?"></textarea>
+      </div>
+      <fieldset>
+        <legend class="field-label">Palette del libro</legend>
+        <div class="palette-row" data-palette-picker="edit"></div>
+      </fieldset>
+      <fieldset>
+        <legend class="field-label">Oppure un'illustrazione tua</legend>
+        <p class="image-help">Copia il prompt (in inglese, costruito da citazione e libro), incollalo in un generatore di immagini e carica qui il risultato: diventa lo sfondo del fronte, al posto della palette.</p>
+        <div class="image-row">
+          <button type="button" class="btn btn-outline" data-copy-prompt="edit" style="padding:.625rem 1rem;font-size:.875rem">Copia prompt immagine</button>
+          <label class="file-label" for="edit-image-file" data-file-label="edit">Carica immagine</label>
+          <input class="sr-only" id="edit-image-file" type="file" accept="image/*" aria-label="Carica immagine della carta" data-image-file="edit" />
+          <button type="button" class="btn-remove-img" data-remove-image="edit" hidden>Rimuovi immagine</button>
+        </div>
+        <p class="image-msg" data-image-msg="edit" role="status" hidden></p>
+        <textarea class="input" data-prompt-fallback="edit" rows="5" readonly hidden aria-label="Prompt immagine da copiare manualmente" style="font-size:1rem"></textarea>
+      </fieldset>
+      <div>
+        <label class="field-label" for="edit-motif">Motivo inciso</label>
+        <select class="input" id="edit-motif"></select>
+      </div>
+      <p class="form-error" id="edit-error" role="alert" hidden></p>
+    </div>
+    <div class="dialog-actions">
+      <button type="button" class="btn btn-ghost" id="edit-cancel">Annulla</button>
+      <button type="button" class="btn btn-primary" id="edit-save" style="padding:.625rem 1rem">Salva la carta</button>
+    </div>
+  </form>
+</div>
+
+<div class="overlay" id="import-overlay" hidden>
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="import-title">
+    <h2 id="import-title">Importare questo backup?</h2>
+    <p class="sub" id="import-text"></p>
+    <p class="sub">Se vuoi conservare anche il mazzo attuale, annulla ed esporta prima un backup.</p>
+    <div class="dialog-actions">
+      <button type="button" class="btn btn-ghost" id="import-cancel">Annulla</button>
+      <button type="button" class="btn btn-primary" id="import-confirm" style="padding:.625rem 1rem">Sostituisci e importa</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="delete-overlay" hidden>
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="delete-title">
+    <h2 id="delete-title">Eliminare questa carta?</h2>
+    <p class="sub" id="delete-text"></p>
+    <div class="dialog-actions">
+      <button type="button" class="btn btn-ghost" id="delete-cancel">Tienila</button>
+      <button type="button" class="btn btn-danger" id="delete-confirm">Sì, elimina</button>
+    </div>
+  </div>
+</div>
+
+<div class="card-lift" id="card-lift" hidden aria-hidden="true">
+  <div class="card-lift-backdrop"></div>
+  <div class="card-lift-box grid" id="card-lift-box"></div>
+  <p class="card-lift-hint">Rilascia per tornare al mazzo</p>
+</div>
+
+<!-- «Sfoglia il mazzo»: deck in primo piano sopra la pagina sfocata.
+     Le carte vengono riempite da JS (centrale e vicine); i dialoghi
+     di modifica/eliminazione stanno sopra questo livello. -->
+<div class="deck-browser" id="deck-browser" role="dialog" aria-modal="true" aria-label="Sfoglia il mazzo in primo piano" hidden>
+  <div class="deck-backdrop" id="deck-backdrop" aria-hidden="true"></div>
+  <div class="deck-browser-inner">
+    <div class="deck-top">
+      <div class="deck-top-row">
+        <p class="deck-title">Il mazzo</p>
+        <button type="button" class="deck-close" id="deck-close" aria-label="Chiudi e torna alla pagina"><span aria-hidden="true">✕</span> Chiudi</button>
+      </div>
+    </div>
+    <div class="deck-middle" id="deck-middle">
+      <div class="deck-stage" id="deck-stage"></div>
+    </div>
+    <div class="deck-bottom">
+      <div class="deck-bottom-inner">
+        <div class="deck-controls">
+          <button type="button" class="deck-arrow" id="deck-prev" aria-label="Carta precedente"><span aria-hidden="true">‹</span></button>
+          <p class="deck-counter" id="deck-counter" role="status" aria-live="polite"></p>
+          <button type="button" class="deck-arrow" id="deck-next" aria-label="Carta successiva"><span aria-hidden="true">›</span></button>
+        </div>
+        <p class="deck-hint">Scorri lateralmente o usa le frecce · tocca la carta per girarla</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+var STORAGE_KEY = "citazioni-collezionabili-v1";
+var EXAMPLE_ANNOTATION = "Annotazione di esempio — sostituiscila con la tua";
+
+var PALETTES = {
+  notte:     { label: "Notte stellata", from: "#16233f", to: "#31497a", ink: "#f3ead2", accent: "#e8c476" },
+  selva:     { label: "Selva",          from: "#1d3325", to: "#3c5c42", ink: "#eef0dc", accent: "#c9d18b" },
+  pergamena: { label: "Pergamena",      from: "#f0e2c4", to: "#dfc79b", ink: "#3a2c1c", accent: "#9a6b2f" },
+  deserto:   { label: "Deserto",        from: "#b97a3e", to: "#dfa968", ink: "#33200f", accent: "#fff1d6" },
+  mare:      { label: "Mare",           from: "#17424f", to: "#2f7280", ink: "#e8f2ec", accent: "#a8d8c8" },
+  ghiaccio:  { label: "Ghiaccio",       from: "#d3e2ea", to: "#a4bfd2", ink: "#1d3442", accent: "#4a7a96" },
+  brughiera: { label: "Brughiera",      from: "#3d3049", to: "#634e73", ink: "#f0e8f2", accent: "#d3aede" },
+  bordeaux:  { label: "Bordeaux",       from: "#571f28", to: "#84363f", ink: "#f6e8dd", accent: "#e8b98a" }
+};
+
+var MOTIFS = {
+  rosa: "Rosa", selva: "Selva", colle: "Colle e luna", clessidra: "Clessidra",
+  colonna: "Colonna", ghiaccio: "Ghiaccio", vento: "Vento", lettera: "Lettera",
+  finestra: "Finestra", stelle: "Stelle", onde: "Onde", luna: "Luna"
+};
+
+var EMOTIONS = ["Amore","Nostalgia","Coraggio","Tempo","Libertà","Malinconia",
+  "Meraviglia","Serenità","Passione","Ironia","Smarrimento","Speranza"];
+
+function seedCards() {
+  return [
+    { id: 1, quote: "È il tempo che impieghi per la tua rosa, a renderla così preziosa.",
+      book: "Il Piccolo Principe", author: "Antoine de Saint-Exupéry", emotion: "Amore",
+      palette: "notte", motif: "rosa", page: "104", notedOn: "2026-09-12",
+      annotation: "Questa frase mi ricorda l'estate del 2023. Un momento unico.",
+      annotationIsExample: false, image: null },
+    { id: 2, quote: "Nel mezzo del cammin di nostra vita mi ritrovai per una selva oscura, ché la diritta via era smarrita.",
+      book: "Inferno", author: "Dante Alighieri", emotion: "Smarrimento",
+      palette: "selva", motif: "selva", page: "Canto I", notedOn: "2026-12-31",
+      annotation: "", annotationIsExample: false, image: null },
+    { id: 3, quote: "Sempre caro mi fu quest'ermo colle, e questa siepe, che da tanta parte dell'ultimo orizzonte il guardo esclude.",
+      book: "L'infinito", author: "Giacomo Leopardi", emotion: "Meraviglia",
+      palette: "pergamena", motif: "colle", page: "vv. 1–3", notedOn: "2026-12-31",
+      annotation: "", annotationIsExample: false, image: null },
+    { id: 4, quote: "Non è vero che abbiamo poco tempo: la verità è che ne perdiamo molto.",
+      book: "La brevità della vita", author: "Seneca", emotion: "Tempo",
+      palette: "deserto", motif: "clessidra", page: "", notedOn: "",
+      annotation: EXAMPLE_ANNOTATION, annotationIsExample: true, image: null },
+    { id: 5, quote: "La felicità della tua vita dipende dalla qualità dei tuoi pensieri.",
+      book: "Pensieri", author: "Marco Aurelio", emotion: "Serenità",
+      palette: "mare", motif: "colonna", page: "", notedOn: "",
+      annotation: EXAMPLE_ANNOTATION, annotationIsExample: true, image: null },
+    { id: 6, quote: "Un libro deve essere l'ascia per il mare ghiacciato che è dentro di noi.",
+      book: "Lettera a Oskar Pollak", author: "Franz Kafka", emotion: "Coraggio",
+      palette: "ghiaccio", motif: "ghiaccio", page: "", notedOn: "2026-12-31",
+      annotation: "Davvero una bella frase", annotationIsExample: false, image: null },
+    { id: 7, quote: "Di qualunque cosa siano fatte le nostre anime, la mia e la sua sono uguali.",
+      book: "Cime tempestose", author: "Emily Brontë", emotion: "Passione",
+      palette: "brughiera", motif: "vento", page: "", notedOn: "",
+      annotation: EXAMPLE_ANNOTATION, annotationIsExample: true, image: null },
+    { id: 8, quote: "È una verità universalmente riconosciuta che uno scapolo in possesso di un ingente patrimonio debba essere in cerca di moglie.",
+      book: "Orgoglio e pregiudizio", author: "Jane Austen", emotion: "Ironia",
+      palette: "bordeaux", motif: "lettera", page: "", notedOn: "",
+      annotation: EXAMPLE_ANNOTATION, annotationIsExample: true, image: null },
+    { id: 9, quote: "Una donna deve avere denaro e una stanza tutta per sé, se vuole scrivere romanzi.",
+      book: "Una stanza tutta per sé", author: "Virginia Woolf", emotion: "Libertà",
+      palette: "notte", motif: "finestra", page: "", notedOn: "",
+      annotation: EXAMPLE_ANNOTATION, annotationIsExample: true, image: null }
+  ];
+}
+
+/* ---------- Stato e persistenza (localStorage) ---------- */
+var cards = [];
+var nextId = 10;
+var ownerName = "";
+var storageWarningShown = false;
+
+function loadState() {
+  try {
+    var raw = window.localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      var parsed = JSON.parse(raw);
+      if (parsed && Array.isArray(parsed.cards)) {
+        cards = parsed.cards;
+        nextId = typeof parsed.nextId === "number" && parsed.nextId > 0
+          ? parsed.nextId
+          : cards.reduce(function (m, c) { return Math.max(m, c.id || 0); }, 0) + 1;
+        ownerName = typeof parsed.ownerName === "string" ? parsed.ownerName.trim() : "";
+        return;
+      }
+    }
+  } catch (e) { /* storage non disponibile: si parte dal seme */ }
+  cards = seedCards();
+  nextId = 10;
+  ownerName = "";
+  saveState(true);
+}
+
+function saveState(silent) {
+  try {
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ cards: cards, nextId: nextId, ownerName: ownerName }));
+    return true;
+  } catch (e) {
+    if (!silent && !storageWarningShown) {
+      storageWarningShown = true;
+      showNotice("Non sono riuscito a salvare nel browser (spazio esaurito o storage bloccato): le modifiche restano visibili finché la pagina è aperta, ma potrebbero non sopravvivere alla chiusura. Prova a rimuovere qualche immagine caricata.");
+    }
+    return false;
+  }
+}
+
+var search = "";
+var emotionFilter = "Tutte";
+var flippedIds = {};
+var drawnId = null;
+var drawnFlipped = false;
+var editingId = null;
+var deletingId = null;
+var pendingImport = null;
+/* Deck in primo piano («Sfoglia il mazzo»): carte mostrate (quelle
+   che rispettano ricerca e filtri), posizione, lati girati dentro il
+   deck (indipendenti da quelli nel mazzo, azzerati a ogni apertura)
+   e stato del trascinamento laterale. */
+var deckOpen = false;
+var deckCards = [];
+var deckIndex = 0;
+var deckFlipped = {};
+var deckSlots = {};
+var deckDrag = null;
+var deckDragX = 0;
+var deckMoved = 0;
+
+/* Zoom del mazzo sul telefono: carte per riga, da 1 (ingrandimento
+   massimo) a 4 (riduzione massima, vetrina). Si parte da 3, come
+   finora, e il livello scelto resta ricordato su questo dispositivo
+   (preferenza di visualizzazione, separata dai dati delle carte e dal
+   backup). Sul desktop controlli e zoom non si applicano. */
+var ZOOM_KEY = "citazioni-collezionabili-zoom-v1";
+var zoomCols = 3;
+function loadZoom() {
+  try {
+    var saved = parseInt(window.localStorage.getItem(ZOOM_KEY), 10);
+    if (saved >= 1 && saved <= 4) zoomCols = saved;
+  } catch (e) { /* storage bloccato: si resta a 3 per riga */ }
+}
+function renderZoomControls() {
+  $("zoom-value").textContent = zoomCols + " per riga";
+  $("zoom-out").disabled = zoomCols >= 4;
+  $("zoom-in").disabled = zoomCols <= 1;
+}
+function setZoomCols(cols) {
+  cols = Math.max(1, Math.min(4, cols));
+  if (cols === zoomCols) return;
+  zoomCols = cols;
+  try { window.localStorage.setItem(ZOOM_KEY, String(zoomCols)); } catch (e) {}
+  renderZoomControls();
+  /* Le carte girate restano girate: lo stato è in flippedIds. */
+  renderGrid();
+}
+
+/* Stato dei due form (aggiunta / modifica) */
+var formState = {
+  add:  { palette: "notte", image: null },
+  edit: { palette: "notte", image: undefined } /* undefined = tieni quella attuale, null = rimuovi, stringa = nuova */
+};
+
+/* ---------- Utilità ---------- */
+function $(id) { return document.getElementById(id); }
+function esc(s) {
+  return String(s == null ? "" : s)
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+function hasOwnAnnotation(card) {
+  return (card.annotation || "").trim() !== "" && !card.annotationIsExample;
+}
+function formatDate(iso) {
+  if (!iso) return "—";
+  var d = new Date(iso + "T00:00:00");
+  if (isNaN(d.getTime())) return iso;
+  return new Intl.DateTimeFormat("it-IT", { day: "numeric", month: "long", year: "numeric" }).format(d);
+}
+function todayIso() {
+  var now = new Date();
+  var mm = String(now.getMonth() + 1).padStart(2, "0");
+  var dd = String(now.getDate()).padStart(2, "0");
+  return now.getFullYear() + "-" + mm + "-" + dd;
+}
+function showNotice(text) {
+  var el = $("notice");
+  el.textContent = text;
+  el.hidden = !text;
+}
+
+/** Prompt in inglese, pronto da incollare in un generatore di immagini:
+    solo il prompt finale, con l'aspect ratio reale delle carte (5:7). */
+function buildImagePrompt(fields) {
+  var emotion = fields.emotion.trim()
+    ? " The emotional register is " + fields.emotion.trim().toLowerCase() + "."
+    : "";
+  return "Vertical collectible-card illustration, aspect ratio 5:7, inspired by the book \"" +
+    fields.book.trim() + "\" by " + (fields.author.trim() || "its author") +
+    " and by this quote: \"" + fields.quote.trim() + "\"." + emotion +
+    " Translate the deep meaning of the quote and the specific imagery of the book into one memorable visual scene or metaphor," +
+    " specific to this story and this line; avoid generic clichés such as open books, feathers or hourglasses." +
+    " Contemporary editorial illustration in gouache and risograph, tactile grainy texture, vivid yet harmonious colour contrasts," +
+    " a centred composition that stays clear and readable even at small size, with breathing room around the edges." +
+    " Absolutely no text in the image: no words, no letters, no initials, no watermark.";
+}
+
+/** Copia sincrona classica: va chiamata direttamente nel gestore del
+    click, senza await prima, per non perdere il gesto dell'utente. */
+function copyTextSync(text) {
+  var previouslyFocused = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+  var textarea = document.createElement("textarea");
+  textarea.value = text;
+  textarea.setAttribute("readonly", "");
+  textarea.style.position = "fixed";
+  textarea.style.top = "0";
+  textarea.style.left = "0";
+  textarea.style.width = "2em";
+  textarea.style.height = "2em";
+  textarea.style.padding = "0";
+  textarea.style.border = "none";
+  textarea.style.outline = "none";
+  textarea.style.opacity = "0";
+  textarea.style.fontSize = "16px";
+  document.body.appendChild(textarea);
+  var copied = false;
+  try {
+    textarea.focus({ preventScroll: true });
+    textarea.select();
+    textarea.setSelectionRange(0, text.length);
+    copied = document.execCommand("copy");
+  } catch (e) {
+    copied = false;
+  }
+  textarea.remove();
+  if (previouslyFocused) previouslyFocused.focus({ preventScroll: true });
+  return copied;
+}
+
+/** Ridimensiona e comprime un'immagine già caricata in un <img> a misura
+    carta (max 800×1120, JPEG) e, se il risultato è ancora pesante, abbassa
+    qualità e dimensioni finché sta sotto il tetto indicato: le carte con
+    illustrazione devono convivere in localStorage senza esaurirlo. */
+function encodeCardImage(img, maxChars) {
+  var scale = Math.min(1, 800 / img.naturalWidth, 1120 / img.naturalHeight);
+  var canvas = document.createElement("canvas");
+  var ctx2d = canvas.getContext("2d");
+  if (!ctx2d) throw new Error("canvas non disponibile");
+  function draw(s) {
+    canvas.width = Math.max(1, Math.round(img.naturalWidth * s));
+    canvas.height = Math.max(1, Math.round(img.naturalHeight * s));
+    ctx2d.fillStyle = "#fbf3df";
+    ctx2d.fillRect(0, 0, canvas.width, canvas.height);
+    ctx2d.drawImage(img, 0, 0, canvas.width, canvas.height);
+  }
+  draw(scale);
+  var quality = 0.8;
+  var dataUrl = canvas.toDataURL("image/jpeg", quality);
+  while (dataUrl.length > maxChars && quality > 0.52) {
+    quality -= 0.09;
+    dataUrl = canvas.toDataURL("image/jpeg", quality);
+  }
+  while (dataUrl.length > maxChars && canvas.width > 360) {
+    scale *= 0.78;
+    draw(scale);
+    quality = 0.72;
+    dataUrl = canvas.toDataURL("image/jpeg", quality);
+    while (dataUrl.length > maxChars && quality > 0.5) {
+      quality -= 0.1;
+      dataUrl = canvas.toDataURL("image/jpeg", quality);
+    }
+  }
+  return dataUrl;
+}
+
+/** Ridimensiona e comprime l'immagine scelta così resta leggera in
+    localStorage (sotto ~520.000 caratteri) e si vede subito in anteprima. */
+function processImageFile(file) {
+  return new Promise(function (resolve, reject) {
+    var url = URL.createObjectURL(file);
+    var img = new Image();
+    img.onload = function () {
+      try {
+        var dataUrl = encodeCardImage(img, 520000);
+        URL.revokeObjectURL(url);
+        resolve(dataUrl);
+      } catch (e) {
+        URL.revokeObjectURL(url);
+        reject(e);
+      }
+    };
+    img.onerror = function () {
+      URL.revokeObjectURL(url);
+      reject(new Error("immagine non leggibile"));
+    };
+    img.src = url;
+  });
+}
+
+/** Ricomprime più piccola un'immagine già in data URL: ultima possibilità
+    quando il salvataggio in localStorage fallisce per spazio esaurito. */
+function shrinkImageDataUrl(dataUrl) {
+  return new Promise(function (resolve, reject) {
+    var img = new Image();
+    img.onload = function () {
+      try {
+        var smaller = encodeCardImage(img, 260000);
+        resolve(smaller);
+      } catch (e) { reject(e); }
+    };
+    img.onerror = function () { reject(new Error("immagine non leggibile")); };
+    img.src = dataUrl;
+  });
+}
+
+/* ---------- Motivi incisi SVG ---------- */
+function motifArt(motif, color) {
+  var c = 'fill="none" stroke="' + color + '" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"';
+  function star(cx, cy, r) {
+    return '<path d="M ' + cx + " " + (cy - r) + " L " + (cx + r * 0.28) + " " + (cy - r * 0.28) +
+      " L " + (cx + r) + " " + cy + " L " + (cx + r * 0.28) + " " + (cy + r * 0.28) +
+      " L " + cx + " " + (cy + r) + " L " + (cx - r * 0.28) + " " + (cy + r * 0.28) +
+      " L " + (cx - r) + " " + cy + " L " + (cx - r * 0.28) + " " + (cy - r * 0.28) +
+      ' Z" fill="' + color + '" stroke="none"/>';
+  }
+  var art;
+  switch (motif) {
+    case "rosa":
+      art = star(78, 18, 5) + star(18, 30, 4) +
+        '<circle cx="50" cy="34" r="13" ' + c + '/><circle cx="50" cy="34" r="7.5" ' + c + '/>' +
+        '<path d="M50 47 V86" ' + c + '/>' +
+        '<path d="M50 66 C38 62 32 54 33 46 C43 47 49 54 50 66 Z" ' + c + '/>' +
+        '<path d="M50 76 C62 72 68 64 67 56 C57 57 51 64 50 76 Z" ' + c + '/>' +
+        '<path d="M30 90 H70" ' + c + '/>';
+      break;
+    case "selva":
+      art = star(84, 16, 4) +
+        '<path d="M26 88 V40 M14 62 L26 34 L38 62 M17 76 L26 56 L35 76" ' + c + '/>' +
+        '<path d="M52 90 V26 M36 56 L52 18 L68 56 M41 74 L52 50 L63 74" ' + c + '/>' +
+        '<path d="M78 88 V46 M67 68 L78 42 L89 68" ' + c + '/>' +
+        '<path d="M8 92 H94" ' + c + '/>';
+      break;
+    case "colle":
+      art = '<circle cx="74" cy="24" r="10" ' + c + '/>' + star(24, 20, 4) + star(44, 34, 3) +
+        '<path d="M4 84 C26 56 44 50 62 62 C78 72 88 74 98 70" ' + c + '/>' +
+        '<path d="M4 92 C30 70 58 66 98 82" ' + c + '/>' +
+        '<path d="M30 66 V52 M24 58 L30 48 L36 58" ' + c + '/>';
+      break;
+    case "clessidra":
+      art = '<path d="M32 12 H68 M32 88 H68" ' + c + '/>' +
+        '<path d="M36 12 C36 34 50 38 50 50 C50 62 36 66 36 88 M64 12 C64 34 50 38 50 50 C50 62 64 66 64 88" ' + c + '/>' +
+        '<path d="M42 24 H58 L50 40 Z" fill="' + color + '" stroke="none" opacity="0.75"/>' +
+        '<path d="M50 54 V72" ' + c + '/>' +
+        '<path d="M40 84 L50 72 L60 84 Z" fill="' + color + '" stroke="none" opacity="0.75"/>';
+      break;
+    case "colonna":
+      art = '<path d="M28 16 H72 M32 24 H68" ' + c + '/>' +
+        '<path d="M38 24 V76 M46 24 V76 M54 24 V76 M62 24 V76" ' + c + '/>' +
+        '<path d="M32 76 H68 M26 84 H74" ' + c + '/>' + star(16, 30, 3.5) + star(85, 44, 3.5);
+      break;
+    case "ghiaccio":
+      art = '<path d="M50 10 L78 38 L64 86 L34 86 L20 38 Z" ' + c + '/>' +
+        '<path d="M20 38 H78 M50 10 L42 38 L50 86 M42 38 L64 86 M42 38 L78 38" ' + c + ' opacity="0.7"/>' +
+        star(86, 16, 4);
+      break;
+    case "vento":
+      art = '<path d="M10 34 C34 24 58 26 72 34 C84 41 80 54 68 52 C58 50 58 38 68 36" ' + c + '/>' +
+        '<path d="M6 56 C30 46 56 48 78 56" ' + c + '/>' +
+        '<path d="M16 76 C38 68 60 69 76 76 C86 81 82 90 74 88" ' + c + '/>' + star(88, 22, 4);
+      break;
+    case "lettera":
+      art = '<rect x="14" y="26" width="72" height="50" rx="4" ' + c + '/>' +
+        '<path d="M16 30 L50 56 L84 30" ' + c + '/>' +
+        '<circle cx="50" cy="66" r="8" ' + c + '/>' +
+        '<path d="M46 66 h8 M50 62 v8" ' + c + '/>';
+      break;
+    case "finestra":
+      art = '<path d="M30 90 V34 C30 20 40 12 50 12 C60 12 70 20 70 34 V90" ' + c + '/>' +
+        '<path d="M50 12 V90 M30 52 H70" ' + c + '/>' +
+        '<path d="M62 26 a7 7 0 1 0 4 12 a9 9 0 1 1 -4 -12" fill="' + color + '" stroke="none" opacity="0.85"/>' +
+        star(40, 32, 3.5) + '<path d="M22 90 H78" ' + c + '/>';
+      break;
+    case "onde":
+      art = '<path d="M4 36 C16 26 28 46 40 36 C52 26 64 46 76 36 C84 30 92 32 98 36" ' + c + '/>' +
+        '<path d="M4 56 C16 46 28 66 40 56 C52 46 64 66 76 56 C84 50 92 52 98 56" ' + c + '/>' +
+        '<path d="M4 76 C16 66 28 86 40 76 C52 66 64 86 76 76 C84 70 92 72 98 76" ' + c + '/>' +
+        '<circle cx="78" cy="18" r="7" ' + c + '/>';
+      break;
+    case "luna":
+      art = '<path d="M64 14 a34 34 0 1 0 22 52 a27 27 0 1 1 -22 -52" ' + c + '/>' +
+        star(76, 26, 5) + star(88, 52, 3.5) + star(62, 78, 3);
+      break;
+    default:
+      art = star(26, 28, 6) + star(70, 20, 4.5) + star(84, 48, 3.5) + star(38, 62, 3.5) +
+        '<circle cx="54" cy="52" r="13" ' + c + '/>' +
+        '<ellipse cx="54" cy="52" rx="26" ry="7" transform="rotate(-16 54 52)" ' + c + '/>';
+  }
+  return '<svg viewBox="0 0 100 100" aria-hidden="true" focusable="false">' + art + "</svg>";
+}
+
+function ownerDisplayName() {
+  return ownerName || "Il tuo nome";
+}
+function ownerInitial() {
+  var first = Array.from(ownerName.trim())[0];
+  return first ? first.toUpperCase() : "✦";
+}
+function monogram(size) {
+  return '<div class="monogram monogram-' + size + '" aria-hidden="true">' + esc(ownerInitial()) + "</div>";
+}
+
+/* ---------- Carta ---------- */
+function cardHTML(card, opts) {
+  opts = opts || {};
+  var large = !!opts.large;
+  var preview = !!opts.preview;
+  var flipped = !!opts.flipped;
+  var palette = PALETTES[card.palette] || PALETTES.notte;
+  var hasImage = !!card.image;
+  /* Con un'immagine caricata, il testo è sempre chiaro su velo scuro
+     (gradiente .face-veil) e la citazione ha la sua ombra .on-image. */
+  var ink = hasImage ? "#fff8ea" : palette.ink;
+  var accent = hasImage ? "#f0d48a" : palette.accent;
+  var quoteCls = "quote" + (card.quote.length > 900 ? " huge" :
+      card.quote.length > 700 ? " xxxlong" :
+      card.quote.length > 520 ? " xxlong" :
+      card.quote.length > 380 ? " xlong" :
+      card.quote.length > 240 ? " long" : "") +
+    (hasImage ? " on-image" : "");
+  var label = "Carta " + card.id + ": " + card.book + " di " + card.author + ". " +
+    (flipped ? "Retro con la tua annotazione. Attiva per tornare al fronte."
+             : "Attiva per girarla e leggere il retro.");
+
+  var annotationHTML;
+  if ((card.annotation || "").trim()) {
+    annotationHTML = '<p class="annotation' + (card.annotationIsExample ? " example" : "") + '">«' +
+      esc(card.annotation) + "»</p>";
+  } else {
+    annotationHTML = '<p class="annotation empty">Nessuna annotazione, per ora. Perché questa frase ti ha colpito?</p>';
+  }
+
+  var backActions = preview ? "" :
+    '<div class="back-actions">' +
+      '<button type="button" class="btn-edit" data-action="edit" data-id="' + card.id + '" tabindex="' + (flipped ? 0 : -1) +
+        '" aria-label="Modifica l\'annotazione di ' + esc(card.book) + '">Modifica</button>' +
+      '<button type="button" class="btn-delete" data-action="delete" data-id="' + card.id + '" tabindex="' + (flipped ? 0 : -1) +
+        '" aria-label="Elimina la carta ' + esc(card.book) + '">Elimina</button>' +
+    "</div>";
+
+  return '<div class="card-scene" role="button" tabindex="0" aria-pressed="' + flipped + '"' +
+    ' aria-label="' + esc(label) + '" data-card-id="' + card.id + '" data-context="' + (opts.context || "grid") + '">' +
+    '<div class="card-tilt"><div class="card-inner' + (flipped ? " is-flipped show-back" : "") + '">' +
+
+    /* FRONTE */
+    '<div class="card-face' + (hasImage ? " has-image" : "") + '" aria-hidden="' + flipped + '"' +
+      ' style="background:linear-gradient(165deg,' +
+      palette.from + "," + palette.to + ");color:" + ink + '">' +
+      (hasImage
+        ? '<img class="face-img" src="' + card.image + '" alt="" draggable="false" />' +
+          '<div class="face-veil" aria-hidden="true"></div>'
+        : "") +
+      '<div class="frame-inset" style="border-color:' + accent + ';opacity:.6"></div>' +
+      '<div class="face-content">' +
+        '<div class="card-number" style="color:' + accent + '">№ ' + String(card.id).padStart(3, "0") + "</div>" +
+        '<div class="motif' + (large ? " large" : "") + '" aria-hidden="true">' +
+          (hasImage ? "" : motifArt(card.motif, accent)) + "</div>" +
+        '<blockquote class="' + quoteCls + '"><span class="quote-inner">«' + esc(card.quote) + "»</span></blockquote>" +
+        '<div class="face-foot">' +
+          '<div class="rule" style="background:' + accent + '"></div>' +
+          '<p class="book-title' + (large ? " large" : "") + '">' + esc(card.book) + "</p>" +
+          '<p class="book-author">' + esc(card.author) + "</p>" +
+          (card.emotion
+            ? '<p class="book-emotion" style="color:' + accent + '">' + esc(card.emotion) + "</p>"
+            : "") +
+        "</div>" +
+      "</div>" +
+      '<div class="card-holo" data-holo-front style="opacity:.5" aria-hidden="true"></div>' +
+    "</div>" +
+
+    /* RETRO: ex-libris personale */
+    '<div class="card-face card-face-back card-paper" aria-hidden="' + (!flipped) + '">' +
+      '<div class="frame-inset"></div>' +
+      '<div class="back-content">' +
+        '<p class="exlibris-label">Ex libris</p>' +
+        '<div class="back-mono">' + monogram(large ? "lg" : "md") + "</div>" +
+        '<p class="back-name' + (ownerName ? "" : " name-placeholder") + '">' + esc(ownerDisplayName()) + "</p>" +
+        '<div class="back-rule"></div>' +
+        '<div class="annotation-wrap">' + annotationHTML + "</div>" +
+        '<dl class="back-meta">' +
+          "<div><dt>Pagina</dt><dd>" + esc(card.page || "—") + "</dd></div>" +
+          "<div><dt>Data</dt><dd>" + esc(card.notedOn ? formatDate(card.notedOn) : "—") + "</dd></div>" +
+        "</dl>" +
+        backActions +
+      "</div>" +
+      '<div class="card-holo" data-holo-back style="opacity:.35" aria-hidden="true"></div>' +
+    "</div>" +
+
+    "</div></div></div>";
+}
+
+function setCardFlipped(scene, flipped) {
+  var inner = scene.querySelector(".card-inner");
+  if (inner) {
+    inner.classList.toggle("is-flipped", flipped);
+    /* Scambio di visibilità delle facce a metà rotazione, con timer JS:
+       affidarlo a una transition CSS su visibility lasciava in alcuni
+       browser mobili il retro invisibile a giro finito. Se si rigira
+       prima di metà corsa, il timer precedente viene annullato e la
+       faccia visibile resta quella giusta. */
+    if (scene._faceTimer) { clearTimeout(scene._faceTimer); scene._faceTimer = null; }
+    if (inner.classList.contains("show-back") !== flipped) {
+      var reduced = window.matchMedia &&
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      scene._faceTimer = setTimeout(function () {
+        scene._faceTimer = null;
+        inner.classList.toggle("show-back", flipped);
+      }, reduced ? 0 : 320);
+    }
+  }
+  scene.setAttribute("aria-pressed", String(flipped));
+  var faces = scene.querySelectorAll(".card-face");
+  if (faces[0]) faces[0].setAttribute("aria-hidden", String(flipped));
+  if (faces[1]) faces[1].setAttribute("aria-hidden", String(!flipped));
+  scene.querySelectorAll("[data-action]").forEach(function (btn) {
+    btn.tabIndex = flipped ? 0 : -1;
+  });
+  var id = Number(scene.getAttribute("data-card-id"));
+  var card = cards.find(function (c) { return c.id === id; });
+  if (card) {
+    scene.setAttribute("aria-label",
+      "Carta " + card.id + ": " + card.book + " di " + card.author + ". " +
+      (flipped ? "Retro con la tua annotazione. Attiva per tornare al fronte."
+               : "Attiva per girarla e leggere il retro."));
+  }
+}
+
+/** Gira una carta e tiene allineato lo stato (mazzo / pescata). */
+function flipScene(scene) {
+  var flipped = !scene.querySelector(".card-inner").classList.contains("is-flipped");
+  setCardFlipped(scene, flipped);
+  var context = scene.getAttribute("data-context");
+  var id = Number(scene.getAttribute("data-card-id"));
+  if (context === "grid") flippedIds[id] = flipped;
+  if (context === "drawn") drawnFlipped = flipped;
+  if (context === "deck") deckFlipped[id] = flipped;
+}
+
+/* ---------- Rendering ---------- */
+
+/* Citazioni lunghe: la misura a gradini qui sopra basta quasi sempre,
+   ma in anteprima (carta più piccola, margini e motivo in misura
+   piena) un testo molto lungo potrebbe ancora traboccare e venire
+   tagliato o coprire il disegno. In quel caso si riduce solo la
+   citazione, quel tanto che serve perché stia intera nella sua
+   area, senza toccare disegno, titolo e autore. A ogni nuovo
+   disegno della carta si riparte dalla misura di stile. */
+var quoteFitScheduled = false;
+function fitQuoteText() {
+  quoteFitScheduled = false;
+  document.querySelectorAll("blockquote.quote").forEach(function (quote) {
+    /* La carta pescata sollevata è resa con zoom alla misura
+       finale e conserva la misura già tarata sulla carta di
+       partenza: qui non va ricalcolata, le misure sotto zoom
+       non sono confrontabili con quelle di stile. */
+    if (quote.hasAttribute("data-lift-fixed")) return;
+    var inner = quote.querySelector(".quote-inner");
+    if (!inner) return;
+    quote.style.fontSize = "";
+    if (!quote.clientHeight || !quote.clientWidth) return;
+    var size = parseFloat(window.getComputedStyle(quote).fontSize);
+    if (!size) return;
+    var guard = 0;
+    while ((inner.scrollHeight > quote.clientHeight + 1 ||
+            inner.scrollWidth > quote.clientWidth + 1) &&
+           size > 4 && guard < 60) {
+      size *= 0.94;
+      quote.style.fontSize = size + "px";
+      guard++;
+    }
+  });
+}
+function scheduleQuoteFit() {
+  if (quoteFitScheduled) return;
+  quoteFitScheduled = true;
+  window.requestAnimationFrame(fitQuoteText);
+}
+window.addEventListener("resize", scheduleQuoteFit);
+window.addEventListener("orientationchange", scheduleQuoteFit);
+if (document.fonts && document.fonts.ready) {
+  document.fonts.ready.then(scheduleQuoteFit);
+}
+
+function renderStats() {
+  var books = new Set(cards.map(function (c) {
+    return (c.book || "").trim().toLowerCase();
+  })).size;
+  $("mazzo-stats").innerHTML =
+    "· <strong>" + cards.length + "</strong> " + (cards.length === 1 ? "carta" : "carte") +
+    " · <strong>" + books + "</strong> " + (books === 1 ? "libro" : "libri");
+}
+
+function renderChips() {
+  var emotions = ["Tutte"].concat(
+    Array.from(new Set(cards.map(function (c) { return c.emotion; }).filter(Boolean))).sort()
+  );
+  if (emotions.indexOf(emotionFilter) === -1) emotionFilter = "Tutte";
+  $("emotion-chips").innerHTML = emotions.map(function (emotion) {
+    return '<button type="button" class="chip" data-emotion="' + esc(emotion) +
+      '" aria-pressed="' + (emotionFilter === emotion) + '">' + esc(emotion) + "</button>";
+  }).join("");
+}
+
+function filteredCards() {
+  var q = search.trim().toLowerCase();
+  return cards.filter(function (card) {
+    if (emotionFilter !== "Tutte" && card.emotion !== emotionFilter) return false;
+    if (!q) return true;
+    return [card.quote, card.book, card.author, card.emotion, card.annotation]
+      .join(" ").toLowerCase().indexOf(q) !== -1;
+  });
+}
+
+function renderGrid() {
+  var filtered = filteredCards();
+  var finePointer = window.matchMedia &&
+    window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+  $("mazzo-count").textContent =
+    (filtered.length === cards.length
+      ? (finePointer
+          ? "Clicca una carta per girarla, tieni premuto per ingrandirla"
+          : "Tocca una carta per girarla, tienila premuta per ingrandirla")
+      : "Stai vedendo " + filtered.length + " di " + cards.length +
+        (cards.length === 1 ? " carta" : " carte") +
+        " · tocca una carta per girarla, tienila premuta per ingrandirla") +
+    (finePointer ? "; il riflesso olografico segue il mouse." : ".");
+  var wrap = $("grid-wrap");
+  if (filtered.length === 0) {
+    wrap.innerHTML =
+      '<div class="empty-box"><p class="serif">Nessuna carta qui</p><p>' +
+      (cards.length === 0
+        ? "Il mazzo è vuoto: aggiungi la prima citazione che ti ha colpito."
+        : "Nessuna carta corrisponde alla ricerca o al filtro scelto.") +
+      "</p>" +
+      (cards.length > 0
+        ? '<button type="button" class="btn btn-outline" id="reset-filters">Mostra tutte le carte</button>'
+        : '<button type="button" class="btn btn-primary" id="empty-add">+ Nuova citazione</button>') +
+      "</div>";
+    var reset = $("reset-filters");
+    if (reset) reset.addEventListener("click", function () {
+      search = ""; emotionFilter = "Tutte"; $("cerca").value = "";
+      renderChips(); renderGrid();
+    });
+    var emptyAdd = $("empty-add");
+    if (emptyAdd) emptyAdd.addEventListener("click", openAdd);
+    return;
+  }
+  wrap.innerHTML = '<ul class="grid" data-cols="' + zoomCols + '">' + filtered.map(function (card) {
+    return "<li>" + cardHTML(card, { flipped: !!flippedIds[card.id], context: "grid" }) + "</li>";
+  }).join("") + "</ul>";
+  scheduleQuoteFit();
+}
+
+function renderDrawn() {
+  var stage = $("draw-stage");
+  var caption = $("draw-caption");
+  var btn = $("draw-btn");
+  var drawn = cards.find(function (c) { return c.id === drawnId; }) || null;
+  btn.disabled = cards.length === 0;
+  btn.textContent = drawn ? "Pesca un'altra carta" : "Pesca una carta";
+  if (!drawn) {
+    drawnId = null;
+    stage.innerHTML =
+      '<div class="card-paper deck-stack deck-covered" aria-label="Mazzo coperto, nessuna carta ancora pescata">' +
+        '<div class="frame-inset"></div>' +
+        '<p class="exlibris-label">Ex libris</p>' +
+        '<div style="padding:1rem 0">' + monogram("lg") + "</div>" +
+        '<p class="deck-name' + (ownerName ? "" : " name-placeholder") + '" style="font-size:1.5rem">' + esc(ownerDisplayName()) + "</p>" +
+        '<p class="deck-count">' + cards.length + (cards.length === 1 ? " carta" : " carte") +
+          " nel mazzo, coperte.</p>" +
+        '<div class="card-holo" style="opacity:.35" aria-hidden="true"></div>' +
+      "</div>";
+    caption.hidden = true;
+    return;
+  }
+  stage.innerHTML = cardHTML(drawn, { large: true, flipped: drawnFlipped, context: "drawn" });
+  scheduleQuoteFit();
+  caption.hidden = false;
+  caption.textContent = "Hai pescato «" + drawn.book +
+    "». Toccala per girarla di nuovo, tienila premuta per ingrandirla.";
+}
+
+function renderOwnerControl() {
+  var input = $("owner-name");
+  if (document.activeElement !== input) input.value = ownerName;
+  $("owner-save").textContent = ownerName ? "Aggiorna nome" : "Salva nome";
+  $("owner-hint").textContent = ownerName
+    ? "Le carte sono firmate «" + ownerName + "», con la sua iniziale nell'ex-libris. Puoi cambiarlo quando vuoi."
+    : "Firma le carte con il tuo nome: comparirà, con la sua iniziale, sul retro ex-libris di ogni carta.";
+}
+
+/* Il salvataggio del nome non dipende dall'invio del form: in alcuni
+   browser touch e nelle finestre incorporate (iframe con sandbox) il
+   submit viene bloccato in silenzio e toccare «Salva nome» non faceva
+   nulla. Il pulsante è type="button" e chiama questa funzione dal
+   click, dal rilascio del dito e dal tasto Invio; il submit resta solo
+   come riserva. La guardia anti-doppio evita che click e tocco, che
+   possono arrivare insieme, salvino due volte. */
+var lastOwnerSaveAt = 0;
+function submitOwnerName(event) {
+  if (event && event.preventDefault) event.preventDefault();
+  var value = $("owner-name").value.trim().replace(/\s+/g, " ").slice(0, 60);
+  var now = Date.now();
+  if (value === ownerName && now - lastOwnerSaveAt < 800) return;
+  lastOwnerSaveAt = now;
+  ownerName = value;
+  $("owner-name").value = ownerName;
+  var saved = saveState(true);
+  renderOwnerControl();
+  renderAll();
+  renderPreview("add");
+  if (!$("edit-overlay").hidden) renderPreview("edit");
+  /* Chiude la tastiera sul telefono. Il salvataggio riuscito è
+     silenzioso: nessun avviso di conferma, firma e iniziale sulle
+     carte e pulsante «Aggiorna nome» bastano. Resta solo l'avviso
+     di errore se il salvataggio permanente è bloccato. */
+  if (document.activeElement === $("owner-name")) $("owner-name").blur();
+  if (saved) {
+    showNotice("");
+  } else {
+    showNotice("Questa finestra blocca il salvataggio permanente, quindi chiudendola il nome potrebbe non restare.");
+  }
+}
+
+function renderAll() {
+  renderOwnerControl();
+  renderStats();
+  renderChips();
+  renderGrid();
+  renderDrawn();
+  deckSyncAfterRender();
+}
+
+function drawCard() {
+  if (cards.length === 0) return;
+  var pool = cards.length > 1 ? cards.filter(function (c) { return c.id !== drawnId; }) : cards;
+  var pick = pool[Math.floor(Math.random() * pool.length)] || cards[0];
+  drawnId = pick.id;
+  /* Parte coperta (retro ex-libris) e si gira sul fronte: la rivelazione. */
+  drawnFlipped = true;
+  renderDrawn();
+  showNotice("");
+  window.setTimeout(function () {
+    drawnFlipped = false;
+    var scene = $("draw-stage").querySelector(".card-scene");
+    if (scene) setCardFlipped(scene, false);
+  }, 420);
+}
+
+/* ---------- Sfoglia il mazzo: deck in primo piano ----------
+   Le carte vengono portate davanti alla pagina, stile deck, sopra
+   lo sfondo chiaro originario sfocato e attenuato. Una carta grande
+   e nitida al centro, le vicine appena visibili ai lati; si sfoglia
+   lateralmente una a una con swipe/trascinamento, frecce e tasti
+   freccia. Toccare la carta centrale la gira fronte/retro: lo
+   swipe si distingue dal tocco per lo spostamento (vedi la guardia
+   su deckMoved nel gestore dei click), quindi i due gesti non si
+   confondono e Modifica/Elimina sul retro restano toccabili, con i
+   loro dialoghi sopra il deck. Il deck rispetta ricerca e filtri
+   attivi e si aggiorna se una carta viene modificata o eliminata
+   mentre è aperto. */
+function deckDialogOpen() {
+  return !$("edit-overlay").hidden || !$("delete-overlay").hidden ||
+    !$("import-overlay").hidden;
+}
+
+/** Posiziona le carte presenti sul palco (centrale e vicine) e
+    aggiorna contatore e frecce. Durante il trascinamento le carte
+    seguono il dito senza transizione; al rilascio la transizione
+    le porta alla nuova posizione o le rimette a posto. */
+function deckLayout() {
+  if (!deckOpen || deckCards.length === 0) return;
+  deckIndex = Math.max(0, Math.min(deckCards.length - 1, deckIndex));
+  Object.keys(deckSlots).forEach(function (id) {
+    var slot = deckSlots[id];
+    var offset = slot.index - deckIndex;
+    var central = offset === 0;
+    slot.el.style.transform =
+      "translate(calc(-50% + " + (offset * 72) + "% + " + deckDragX + "px), -50%)" +
+      " scale(" + (central ? 1 : 0.9) + ")" +
+      " rotate(" + (offset * 3.5 + (central ? deckDragX * 0.015 : 0)) + "deg)";
+    slot.el.style.opacity = central ? "1" : Math.abs(offset) === 1 ? "0.62" : "0";
+    slot.el.style.zIndex = String(30 - Math.abs(offset) * 10);
+    slot.el.style.pointerEvents = central ? "auto" : "none";
+    if (central) {
+      slot.el.removeAttribute("aria-hidden");
+      slot.el.setAttribute("data-deck-central", "1");
+    } else {
+      slot.el.setAttribute("aria-hidden", "true");
+      slot.el.removeAttribute("data-deck-central");
+    }
+  });
+  /* Contatore e frecce si aggiornano solo quando cambia la carta:
+     durante il trascinamento questa funzione gira a ogni movimento
+     del dito e non deve riscrivere il contatore (annunciato dai
+     lettori di schermo) a ogni passo. */
+  var counterKey = deckIndex + "/" + deckCards.length + "/" + deckCards[deckIndex].id +
+    "/" + deckCards[deckIndex].book + "/" + deckCards[deckIndex].author;
+  if (deckLayout.counterKey !== counterKey) {
+    deckLayout.counterKey = counterKey;
+    var current = deckCards[deckIndex];
+    $("deck-counter").innerHTML = (deckIndex + 1) + " di " + deckCards.length +
+      '<span class="sr-only">: ' + esc(current.book) + " di " + esc(current.author) + "</span>";
+    $("deck-prev").disabled = deckIndex === 0;
+    $("deck-next").disabled = deckIndex === deckCards.length - 1;
+    /* Una freccia appena disabilitata non deve lasciare il fuoco nel
+       vuoto: passa all'altra freccia, o a «Chiudi» con una sola carta. */
+    var active = document.activeElement;
+    if (active && active.disabled &&
+        (active.id === "deck-prev" || active.id === "deck-next")) {
+      var other = active.id === "deck-prev" ? $("deck-next") : $("deck-prev");
+      (other.disabled ? $("deck-close") : other).focus({ preventScroll: true });
+    }
+  }
+}
+
+/** Riempie uno slot con la sua carta: centrale interattiva, vicina
+    copia piatta e nitida dello stesso lato, senza interazioni. */
+function deckFillSlot(slot, card, central) {
+  var wrap = slot.el.querySelector(".deck-card-enter");
+  var oldAnn = wrap.querySelector(".annotation-wrap");
+  var scroll = oldAnn ? oldAnn.scrollTop : 0;
+  wrap.innerHTML = cardHTML(card, {
+    large: true,
+    preview: !central,
+    flipped: !!deckFlipped[card.id],
+    context: "deck"
+  });
+  if (!central) {
+    var scene = wrap.querySelector(".card-scene");
+    if (scene) {
+      scene.removeAttribute("role");
+      scene.removeAttribute("tabindex");
+      scene.removeAttribute("aria-label");
+      scene.removeAttribute("aria-pressed");
+      scene.setAttribute("aria-hidden", "true");
+    }
+  }
+  var ann = wrap.querySelector(".annotation-wrap");
+  if (ann && scroll) ann.scrollTop = scroll;
+  slot.central = central;
+}
+
+/** Porta sul palco le carte intorno a quella centrale (due per
+    lato, le più lontane invisibili: entrano ed escono senza
+    salti). Gli slot restano gli stessi mentre ci si sposta, così
+    la transizione li fa scorrere lateralmente; il contenuto si
+    ridisegna solo quando una carta diventa centrale o vicina, o
+    quando force lo chiede perché i dati sono cambiati. */
+function deckSyncSlots(force) {
+  var stage = $("deck-stage");
+  var focusInStage = stage.contains(document.activeElement);
+  var wanted = {};
+  var from = Math.max(0, deckIndex - 2);
+  var to = Math.min(deckCards.length - 1, deckIndex + 2);
+  for (var i = from; i <= to; i++) {
+    var card = deckCards[i];
+    wanted[card.id] = true;
+    var slot = deckSlots[card.id];
+    if (!slot) {
+      var el = document.createElement("div");
+      el.className = "deck-card-slot grid";
+      var enter = document.createElement("div");
+      enter.className = "deck-card-enter";
+      enter.style.animationDelay = (Math.abs(i - deckIndex) * 45) + "ms";
+      el.appendChild(enter);
+      slot = { el: el, index: i, central: null };
+      deckSlots[card.id] = slot;
+      stage.appendChild(el);
+      deckFillSlot(slot, card, i === deckIndex);
+    } else {
+      slot.index = i;
+      if (force || slot.central !== (i === deckIndex)) {
+        deckFillSlot(slot, card, i === deckIndex);
+      }
+    }
+  }
+  Object.keys(deckSlots).forEach(function (id) {
+    if (!wanted[id]) {
+      deckSlots[id].el.remove();
+      delete deckSlots[id];
+    }
+  });
+  deckLayout();
+  scheduleQuoteFit();
+  /* Chi naviga da tastiera con il fuoco sulla carta lo ritrova
+     sulla nuova carta centrale. */
+  if (focusInStage && deckCards[deckIndex]) {
+    var current = deckSlots[deckCards[deckIndex].id];
+    var scene = current && current.el.querySelector(".card-scene");
+    if (scene && document.activeElement !== scene) {
+      scene.focus({ preventScroll: true });
+    }
+  }
+}
+
+function deckGoTo(next) {
+  if (!deckOpen || deckCards.length === 0) return;
+  deckIndex = Math.max(0, Math.min(deckCards.length - 1, next));
+  deckSyncSlots(false);
+}
+
+/** «Sfoglia il mazzo» porta le carte in primo piano, nell'ordine
+    del mazzo e rispettando ricerca e filtri attivi. Senza carte
+    da mostrare lo dice, senza aprire un deck vuoto. */
+function openDeck() {
+  if (deckOpen) return;
+  var filtered = filteredCards();
+  if (filtered.length === 0) {
+    showNotice(cards.length === 0
+      ? "Il mazzo è vuoto: aggiungi la prima citazione, poi potrai sfogliarlo in primo piano."
+      : "Nessuna carta corrisponde alla ricerca o al filtro scelto: allarga la ricerca per sfogliare il mazzo.");
+    return;
+  }
+  showNotice("");
+  deckCards = filtered;
+  deckIndex = 0;
+  deckFlipped = {};
+  deckSlots = {};
+  deckDrag = null;
+  deckDragX = 0;
+  deckMoved = 0;
+  deckLayout.counterKey = null;
+  $("deck-stage").innerHTML = "";
+  $("deck-stage").classList.remove("is-dragging");
+  deckOpen = true;
+  $("deck-browser").hidden = false;
+  syncOverlayLock();
+  deckSyncSlots(false);
+  $("deck-close").focus({ preventScroll: true });
+}
+
+function closeDeck() {
+  if (!deckOpen) return;
+  deckOpen = false;
+  deckDrag = null;
+  deckDragX = 0;
+  deckMoved = 0;
+  $("deck-browser").hidden = true;
+  $("deck-stage").innerHTML = "";
+  $("deck-stage").classList.remove("is-dragging");
+  deckSlots = {};
+  deckCards = [];
+  syncOverlayLock();
+  /* Torna alla pagina dov'era, col fuoco sul pulsante di partenza. */
+  window.setTimeout(function () {
+    $("browse-deck").focus({ preventScroll: true });
+  }, 0);
+}
+
+/** Dopo un ridisegno della pagina (modifica o eliminazione dal
+    retro di una carta del deck) il deck si riallinea: stessa
+    posizione, indice tenuto dentro il mazzo; se non resta nessuna
+    carta da mostrare, si chiude invece di restare vuoto. */
+function deckSyncAfterRender() {
+  if (!deckOpen) return;
+  deckCards = filteredCards();
+  if (deckCards.length === 0) { closeDeck(); return; }
+  deckIndex = Math.max(0, Math.min(deckCards.length - 1, deckIndex));
+  deckSyncSlots(true);
+}
+
+function endDeckDrag(cancelled) {
+  var drag = deckDrag;
+  deckDrag = null;
+  deckDragX = 0;
+  $("deck-stage").classList.remove("is-dragging");
+  if (!drag) return;
+  /* Spostamento in qualunque direzione: il click che segue un
+     trascinamento (laterale o verticale sull'annotazione) non
+     deve girare la carta. */
+  deckMoved = Math.max(Math.abs(drag.dx), Math.abs(drag.dy || 0));
+  if (cancelled || !deckOpen) { deckLayout(); return; }
+  var elapsed = Math.max(1, performance.now() - drag.startT);
+  var velocity = Math.abs(drag.dx) / elapsed;
+  var isSwipe = Math.abs(drag.dx) > 64 ||
+    (Math.abs(drag.dx) > 28 && velocity > 0.35);
+  if (!isSwipe) { deckLayout(); return; }
+  /* Trascinare verso sinistra porta avanti la carta successiva. */
+  deckGoTo(deckIndex + (drag.dx < 0 ? 1 : -1));
+}
+
+function initDeckControls() {
+  var browser = $("deck-browser");
+  var stage = $("deck-stage");
+  $("browse-deck").addEventListener("click", openDeck);
+  $("deck-close").addEventListener("click", closeDeck);
+  $("deck-prev").addEventListener("click", function () { deckGoTo(deckIndex - 1); });
+  $("deck-next").addEventListener("click", function () { deckGoTo(deckIndex + 1); });
+  /* Sfondo sfocato e spazio intorno al palco: toccarli chiude, ma
+     uno swipe partito da lì sfoglia e non chiude. */
+  $("deck-backdrop").addEventListener("click", function () {
+    if (deckMoved <= 12) closeDeck();
+  });
+  $("deck-middle").addEventListener("click", function (e) {
+    if (e.target === this && deckMoved <= 12) closeDeck();
+  });
+  stage.addEventListener("click", function (e) {
+    /* Toccare la carta vicina che sporge la porta al centro. Il
+       click dopo uno swipe non conta: ha già sfogliato (lo
+       assorbe la guardia su deckMoved nel gestore generale). */
+    if (deckMoved > 12) return;
+    if (e.target.closest("button") || e.target.closest("[data-deck-central]")) return;
+    var rect = stage.getBoundingClientRect();
+    deckGoTo(deckIndex + (e.clientX < rect.left + rect.width / 2 ? -1 : 1));
+  });
+  browser.addEventListener("pointerdown", function (e) {
+    if (!e.isPrimary || e.button !== 0) return;
+    /* Pulsanti (chiudi, frecce, Modifica/Elimina) restano tocchi
+       normali: da lì non parte nessun trascinamento. */
+    if (e.target.closest("button")) { deckMoved = 0; return; }
+    deckDrag = {
+      pointerId: e.pointerId,
+      startX: e.clientX,
+      startY: e.clientY,
+      startT: performance.now(),
+      dx: 0,
+      dy: 0
+    };
+    deckMoved = 0;
+  });
+  browser.addEventListener("pointermove", function (e) {
+    var drag = deckDrag;
+    if (!drag || e.pointerId !== drag.pointerId) return;
+    var dx = e.clientX - drag.startX;
+    var dy = e.clientY - drag.startY;
+    drag.dx = dx;
+    drag.dy = dy;
+    /* Gesto verticale: è lo scorrimento dell'annotazione sul
+       retro, non uno swipe laterale. */
+    if (Math.abs(dy) > 24 && Math.abs(dy) > Math.abs(dx)) {
+      endDeckDrag(true);
+      return;
+    }
+    if (Math.abs(dx) > 6) stage.classList.add("is-dragging");
+    /* Agli estremi del mazzo la carta oppone resistenza. */
+    var atEdge = (deckIndex === 0 && dx > 0) ||
+      (deckIndex === deckCards.length - 1 && dx < 0);
+    deckDragX = atEdge ? dx * 0.35 : dx;
+    deckLayout();
+  });
+  browser.addEventListener("pointerup", function (e) {
+    if (deckDrag && e.pointerId === deckDrag.pointerId) endDeckDrag(false);
+  });
+  browser.addEventListener("pointercancel", function () { endDeckDrag(true); });
+  /* Rilascio fuori dalla finestra: il trascinamento non resta appeso. */
+  window.addEventListener("pointerup", function (e) {
+    if (deckDrag && e.pointerId === deckDrag.pointerId) endDeckDrag(false);
+  });
+  window.addEventListener("pointercancel", function () { endDeckDrag(true); });
+  window.addEventListener("blur", function () {
+    if (deckDrag) { endDeckDrag(true); deckMoved = 0; }
+  });
+  /* Niente menu di sistema né trascinamento dell'immagine mentre
+     si sfoglia o si tiene premuta una carta del deck. */
+  browser.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+  browser.addEventListener("dragstart", function (e) { e.preventDefault(); });
+}
+
+/* ---------- Form: anteprime e controlli immagine ---------- */
+function fieldValue(scope, name) {
+  return $(scope + "-" + name).value;
+}
+
+function draftCard(scope) {
+  var state = formState[scope];
+  var image;
+  if (scope === "add") {
+    image = state.image;
+  } else {
+    var original = cards.find(function (c) { return c.id === editingId; });
+    image = state.image === undefined ? (original ? original.image : null) : state.image;
+  }
+  return {
+    id: scope === "add" ? nextId : editingId,
+    quote: fieldValue(scope, "quote").trim() || "La frase che ti ha fermato mentre leggevi…",
+    book: fieldValue(scope, "book").trim() || "Titolo del libro",
+    author: fieldValue(scope, "author").trim() || "Autore",
+    page: fieldValue(scope, "page").trim(),
+    notedOn: fieldValue(scope, "date"),
+    annotation: fieldValue(scope, "annotation").trim(),
+    annotationIsExample: false,
+    emotion: fieldValue(scope, "emotion").trim(),
+    palette: state.palette,
+    motif: fieldValue(scope, "motif"),
+    image: image
+  };
+}
+
+function renderPreview(scope) {
+  var container = $(scope + "-preview");
+  var wasFlipped = false;
+  var existing = container.querySelector(".card-inner");
+  if (existing) wasFlipped = existing.classList.contains("is-flipped");
+  container.innerHTML = cardHTML(draftCard(scope), {
+    preview: true, flipped: wasFlipped, context: "preview-" + scope
+  });
+  scheduleQuoteFit();
+  updateImageControls(scope);
+}
+
+function scopeHasImage(scope) {
+  return !!draftCard(scope).image;
+}
+
+function updateImageControls(scope) {
+  var has = scopeHasImage(scope);
+  var label = document.querySelector('[data-file-label="' + scope + '"]');
+  if (label) label.textContent = has ? "Sostituisci immagine" : "Carica immagine";
+  var removeBtn = document.querySelector('[data-remove-image="' + scope + '"]');
+  if (removeBtn) removeBtn.hidden = !has;
+  var fileInput = document.querySelector('[data-image-file="' + scope + '"]');
+  if (fileInput) fileInput.setAttribute("aria-label",
+    has ? "Sostituisci immagine della carta" : "Carica immagine della carta");
+}
+
+function setImageMessage(scope, text) {
+  var el = document.querySelector('[data-image-msg="' + scope + '"]');
+  el.textContent = text;
+  el.hidden = !text;
+}
+
+function renderPalettePicker(scope) {
+  var wrap = document.querySelector('[data-palette-picker="' + scope + '"]');
+  wrap.innerHTML = Object.keys(PALETTES).map(function (key) {
+    var p = PALETTES[key];
+    return '<button type="button" class="palette-btn" data-palette="' + key + '" data-scope="' + scope +
+      '" aria-pressed="' + (formState[scope].palette === key) + '" aria-label="Palette ' + esc(p.label) + '">' +
+      '<span class="swatch" aria-hidden="true" style="background:linear-gradient(140deg,' + p.from + "," + p.to + ')"></span>' +
+      esc(p.label) + "</button>";
+  }).join("");
+}
+
+function copyPrompt(scope) {
+  var quote = fieldValue(scope, "quote");
+  var book = fieldValue(scope, "book");
+  var fallback = document.querySelector('[data-prompt-fallback="' + scope + '"]');
+  if (!quote.trim() || !book.trim()) {
+    fallback.hidden = true;
+    setImageMessage(scope, "Prima scrivi la citazione e il libro: il prompt si costruisce da loro.");
+    return;
+  }
+  var prompt = buildImagePrompt({
+    quote: quote, book: book,
+    author: fieldValue(scope, "author"),
+    emotion: fieldValue(scope, "emotion")
+  });
+  /* Prima la copia sincrona classica nel gestore del click, poi l'API
+     moderna come seconda possibilità, infine il prompt selezionato. */
+  if (copyTextSync(prompt)) {
+    fallback.hidden = true;
+    setImageMessage(scope, "Prompt copiato: incollalo nel tuo generatore di immagini.");
+    return;
+  }
+  function showFallback() {
+    fallback.value = prompt;
+    fallback.hidden = false;
+    setImageMessage(scope, "Il prompt è selezionato qui sotto: tocca «Copia» (o Ctrl+C) per copiarlo.");
+    requestAnimationFrame(function () {
+      fallback.focus({ preventScroll: true });
+      fallback.select();
+      try { fallback.setSelectionRange(0, prompt.length); } catch (e) {}
+    });
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(prompt).then(function () {
+      fallback.hidden = true;
+      setImageMessage(scope, "Prompt copiato: incollalo nel tuo generatore di immagini.");
+    }, showFallback);
+  } else {
+    showFallback();
+  }
+}
+
+function handleImageFile(scope, file) {
+  if (!file) return;
+  if (file.type.indexOf("image/") !== 0) {
+    setImageMessage(scope, "Quel file non è un'immagine: scegli un PNG, un JPEG o un WebP.");
+    return;
+  }
+  var label = document.querySelector('[data-file-label="' + scope + '"]');
+  if (label) label.textContent = "Carico…";
+  processImageFile(file).then(function (dataUrl) {
+    formState[scope].image = dataUrl;
+    renderPreview(scope);
+    setImageMessage(scope, "Immagine caricata: la vedi in anteprima sulla carta.");
+  }).catch(function () {
+    updateImageControls(scope);
+    setImageMessage(scope, "Non sono riuscito a leggere quell'immagine: prova con un PNG o un JPEG.");
+  });
+}
+
+/* ---------- Aggiunta ---------- */
+function openAdd() {
+  $("add-form").hidden = false;
+  $("open-add").hidden = true;
+  renderPreview("add");
+  window.setTimeout(function () {
+    $("aggiungi").scrollIntoView({ behavior: "smooth", block: "start" });
+  }, 60);
+}
+function closeAdd() {
+  $("add-form").hidden = true;
+  $("open-add").hidden = false;
+}
+function resetAddForm() {
+  ["quote", "book", "author", "page", "emotion", "annotation"].forEach(function (name) {
+    $("add-" + name).value = "";
+  });
+  $("add-date").value = todayIso();
+  $("add-motif").value = "stelle";
+  formState.add.palette = "notte";
+  formState.add.image = null;
+  $("add-error").hidden = true;
+  setImageMessage("add", "");
+  document.querySelector('[data-prompt-fallback="add"]').hidden = true;
+  renderPalettePicker("add");
+}
+
+/* Il salvataggio delle carte non dipende dall'invio del form, come già
+   per il nome: in alcuni browser touch e nelle finestre incorporate il
+   submit viene bloccato in silenzio e toccare «Salva la carta» (o
+   «Aggiungi al mazzo») non faceva nulla. I pulsanti sono type="button" e
+   chiamano queste funzioni dal click, dal rilascio del dito e dal tasto
+   Invio; il submit resta solo come riserva. Le guardie (form già chiuso,
+   salvataggio in corso) evitano doppioni quando tocco e click sintetico
+   arrivano insieme. Se localStorage rifiuta il salvataggio (spazio
+   esaurito per le illustrazioni), prima si riprova con l'immagine
+   ricompressa più piccola; se fallisce ancora, il form resta aperto con
+   un errore chiaro invece di chiudersi in silenzio. */
+var saveInFlight = { add: false, edit: false };
+var STORAGE_ERROR = "Non sono riuscito a salvare nel browser: lo spazio è esaurito " +
+  "(probabilmente per le illustrazioni caricate) oppure il salvataggio è bloccato. " +
+  "La carta non è stata salvata: prova a rimuovere l'immagine di questa carta, " +
+  "oppure esporta un backup e libera spazio rimuovendo qualche illustrazione.";
+
+function submitAdd(event) {
+  if (event && event.preventDefault) event.preventDefault();
+  if ($("add-form").hidden || saveInFlight.add) return;
+  var quote = fieldValue("add", "quote").trim();
+  var book = fieldValue("add", "book").trim();
+  var author = fieldValue("add", "author").trim();
+  var error = $("add-error");
+  function fail(msg) {
+    error.textContent = msg;
+    error.hidden = false;
+    error.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+  if (!quote) return fail("Scrivi la citazione: è il cuore della carta.");
+  if (!book) return fail("Scrivi il titolo del libro.");
+  if (!author) return fail("Scrivi l'autore.");
+  error.hidden = true;
+  var card = {
+    id: nextId++,
+    quote: quote, book: book, author: author,
+    page: fieldValue("add", "page").trim(),
+    notedOn: fieldValue("add", "date"),
+    annotation: fieldValue("add", "annotation").trim(),
+    annotationIsExample: false,
+    emotion: fieldValue("add", "emotion").trim(),
+    palette: formState.add.palette,
+    motif: fieldValue("add", "motif"),
+    image: formState.add.image
+  };
+  cards.push(card);
+  function finish() {
+    saveInFlight.add = false;
+    closeAdd();
+    resetAddForm();
+    search = ""; emotionFilter = "Tutte"; $("cerca").value = "";
+    renderAll();
+    showNotice("Carta «" + card.book + "» aggiunta al mazzo. Girala per vedere il tuo ex-libris.");
+    $("mazzo").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+  function giveUp() {
+    saveInFlight.add = false;
+    cards = cards.filter(function (c) { return c.id !== card.id; });
+    fail(STORAGE_ERROR);
+  }
+  if (saveState(true)) { finish(); return; }
+  if (!card.image) { giveUp(); return; }
+  saveInFlight.add = true;
+  shrinkImageDataUrl(card.image).then(function (smaller) {
+    if (smaller.length < card.image.length) {
+      card.image = smaller;
+      formState.add.image = smaller;
+    }
+    if (saveState(true)) finish(); else giveUp();
+  }, giveUp);
+}
+
+
+/* Con un dialogo aperto la pagina dietro non deve scorrere: sul
+   telefono, trascinando il foglio, si muoveva anche il mazzo sotto. */
+function syncOverlayLock() {
+  var open = deckOpen || !$("edit-overlay").hidden ||
+    !$("delete-overlay").hidden || !$("import-overlay").hidden;
+  document.body.style.overflow = open ? "hidden" : "";
+}
+
+/* ---------- Modifica ---------- */
+function openEdit(card) {
+  editingId = card.id;
+  $("edit-title").textContent = "Il retro di «" + card.book + "»";
+  $("edit-quote-line").textContent = "«" + card.quote + "»";
+  $("edit-quote").value = card.quote;
+  $("edit-book").value = card.book;
+  $("edit-author").value = card.author;
+  $("edit-page").value = card.page || "";
+  $("edit-date").value = card.notedOn || todayIso();
+  $("edit-emotion").value = card.emotion || "";
+  $("edit-annotation").value = card.annotationIsExample ? "" : (card.annotation || "");
+  $("edit-annotation").placeholder = card.annotationIsExample
+    ? "Sostituisci l'esempio: perché questa frase ti ha colpito?"
+    : "Perché questa frase ti ha colpito?";
+  $("edit-motif").value = MOTIFS[card.motif] ? card.motif : "stelle";
+  formState.edit.palette = PALETTES[card.palette] ? card.palette : "notte";
+  formState.edit.image = undefined;
+  $("edit-error").hidden = true;
+  setImageMessage("edit", "");
+  document.querySelector('[data-prompt-fallback="edit"]').hidden = true;
+  renderPalettePicker("edit");
+  renderPreview("edit");
+  $("edit-overlay").hidden = false;
+  syncOverlayLock();
+  /* Sul telefono niente focus automatico: la tastiera coprirebbe
+     l'anteprima appena aperto il foglio di modifica. */
+  if (window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+    $("edit-annotation").focus({ preventScroll: true });
+  }
+}
+function closeEdit() {
+  $("edit-overlay").hidden = true;
+  editingId = null;
+  syncOverlayLock();
+  /* Se la modifica è partita dal deck, il fuoco torna al deck. */
+  if (deckOpen) $("deck-close").focus({ preventScroll: true });
+}
+function submitEdit(event) {
+  if (event && event.preventDefault) event.preventDefault();
+  if ($("edit-overlay").hidden || saveInFlight.edit) return;
+  var card = cards.find(function (c) { return c.id === editingId; });
+  if (!card) { closeEdit(); return; }
+  var quote = fieldValue("edit", "quote").trim();
+  var book = fieldValue("edit", "book").trim();
+  var author = fieldValue("edit", "author").trim();
+  var error = $("edit-error");
+  function fail(msg) {
+    error.textContent = msg;
+    error.hidden = false;
+    error.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+  if (!quote) return fail("Scrivi la citazione: è il cuore della carta.");
+  if (!book) return fail("Scrivi il titolo del libro.");
+  if (!author) return fail("Scrivi l'autore.");
+  error.hidden = true;
+  var snapshot = {};
+  Object.keys(card).forEach(function (key) { snapshot[key] = card[key]; });
+  var annotation = fieldValue("edit", "annotation").trim();
+  card.quote = quote;
+  card.book = book;
+  card.author = author;
+  card.page = fieldValue("edit", "page").trim();
+  card.notedOn = fieldValue("edit", "date");
+  card.emotion = fieldValue("edit", "emotion").trim();
+  card.annotation = annotation;
+  card.annotationIsExample = annotation === EXAMPLE_ANNOTATION;
+  card.palette = formState.edit.palette;
+  card.motif = fieldValue("edit", "motif");
+  if (formState.edit.image !== undefined) card.image = formState.edit.image;
+  function finish() {
+    saveInFlight.edit = false;
+    closeEdit();
+    renderAll();
+    showNotice("Carta «" + card.book + "» aggiornata: ora è tua.");
+  }
+  function giveUp() {
+    saveInFlight.edit = false;
+    /* Ripristina la carta com'era: il form resta aperto con i valori
+       inseriti, così puoi riprovare (magari senza immagine) o annullare
+       senza che il mazzo in memoria diverga da quello salvato. */
+    Object.keys(snapshot).forEach(function (key) { card[key] = snapshot[key]; });
+    renderAll();
+    renderPreview("edit");
+    fail(STORAGE_ERROR);
+  }
+  if (saveState(true)) { finish(); return; }
+  if (!card.image || formState.edit.image === undefined) { giveUp(); return; }
+  saveInFlight.edit = true;
+  shrinkImageDataUrl(card.image).then(function (smaller) {
+    if (smaller.length < card.image.length) {
+      card.image = smaller;
+      formState.edit.image = smaller;
+    }
+    if (saveState(true)) finish(); else giveUp();
+  }, giveUp);
+}
+
+/* ---------- Eliminazione ---------- */
+function openDelete(card) {
+  deletingId = card.id;
+  $("delete-text").textContent = "«" + card.quote + "» — " + card.book + ", " + card.author +
+    ". La carta e la sua annotazione usciranno dal mazzo per sempre.";
+  $("delete-overlay").hidden = false;
+  syncOverlayLock();
+}
+function closeDelete() {
+  $("delete-overlay").hidden = true;
+  deletingId = null;
+  syncOverlayLock();
+  if (deckOpen) $("deck-close").focus({ preventScroll: true });
+}
+function confirmDelete() {
+  var card = cards.find(function (c) { return c.id === deletingId; });
+  if (!card) { closeDelete(); return; }
+  cards = cards.filter(function (c) { return c.id !== deletingId; });
+  delete flippedIds[deletingId];
+  if (drawnId === deletingId) { drawnId = null; drawnFlipped = false; }
+  var saved = saveState(true);
+  closeDelete();
+  renderAll();
+  showNotice(saved
+    ? "Carta «" + card.book + "» eliminata dal mazzo."
+    : "Carta «" + card.book + "» eliminata da questa finestra, ma il browser ha " +
+      "bloccato il salvataggio permanente: ricaricando la pagina potrebbe ricomparire.");
+}
+
+/* ---------- Backup del mazzo: esporta / importa JSON ----------
+   Formato riconoscibile e versionato, pensato anche per una futura
+   migrazione su un server condiviso. Le illustrazioni caricate viaggiano
+   dentro il file come data URL, insieme a ogni altra informazione.
+   L'esportazione non deve mai fallire in silenzio: nella finestra
+   incorporata il download automatico da un link temporaneo può essere
+   bloccato e l'avviso in cima alla pagina non si vede dal fondo, quindi
+   il file pronto resta in un riquadro visibile sopra i pulsanti di
+   backup, portato subito in vista, con un vero link di download da
+   toccare e, dove il dispositivo lo permette, la condivisione/
+   salvataggio del file. L'URL del file resta valido finché non si
+   esporta di nuovo. */
+var BACKUP_FORMAT = "citazioni-collezionabili-backup";
+var BACKUP_VERSION = 1;
+var exportObjectUrl = null;
+var exportFile = null;
+var lastExportAt = 0;
+var shareInFlight = false;
+
+/* Porta il riquadro del backup in vista subito e in modo secco, senza
+   scorrimento morbido: quello può essere annullato dal tentativo di
+   download o non muovere la finestra incorporata, lasciando il
+   riquadro fuori schermo in fondo alla pagina (e chi ha premuto
+   «Esporta backup» vede che non succede niente). Se dopo un attimo il
+   riquadro è ancora fuori vista, riprova una volta. */
+function bringExportResultIntoView() {
+  var box = $("export-result");
+  if (!box || box.hidden || !box.scrollIntoView) return;
+  var root = document.documentElement;
+  var previous = root.style.scrollBehavior;
+  root.style.scrollBehavior = "auto";
+  try {
+    box.scrollIntoView({ block: "center" });
+  } catch (e) {
+    try { box.scrollIntoView(); } catch (e2) { /* resta il pulsante */ }
+  }
+  root.style.scrollBehavior = previous;
+}
+
+function showExportResult(text, withActions) {
+  $("export-result-text").textContent = text;
+  $("export-download-link").hidden = !withActions;
+  if (!withActions) $("export-share").hidden = true;
+  var box = $("export-result");
+  box.hidden = false;
+  bringExportResultIntoView();
+  if (window.requestAnimationFrame) {
+    window.requestAnimationFrame(bringExportResultIntoView);
+  }
+  window.setTimeout(function () {
+    if (box.hidden) return;
+    var rect = box.getBoundingClientRect();
+    var viewHeight = window.innerHeight || rootHeight();
+    if (rect.bottom < 0 || rect.top > viewHeight) bringExportResultIntoView();
+  }, 400);
+}
+
+function rootHeight() {
+  return document.documentElement.clientHeight || 0;
+}
+
+/* Conferma visibile sul pulsante stesso, nel punto esatto del tocco:
+   anche se il download è bloccato e lo scorrimento non muove la
+   finestra, premere «Esporta backup» cambia subito qualcosa a schermo. */
+var exportButtonTimer = null;
+function flashExportButton(text) {
+  var btn = $("export-backup");
+  if (!btn) return;
+  if (!btn.dataset.label) btn.dataset.label = btn.textContent;
+  btn.textContent = text;
+  if (exportButtonTimer) window.clearTimeout(exportButtonTimer);
+  exportButtonTimer = window.setTimeout(function () {
+    btn.textContent = btn.dataset.label;
+    exportButtonTimer = null;
+  }, 4000);
+}
+
+function exportBackup() {
+  /* Tocco e click sintetico possono arrivare entrambi per lo stesso
+     gesto: una sola esportazione per gesto. */
+  var now = Date.now();
+  if (now - lastExportAt < 800) return;
+  lastExportAt = now;
+  try {
+    var payload = {
+      format: BACKUP_FORMAT,
+      version: BACKUP_VERSION,
+      app: "Citazioni collezionabili",
+      exportedAt: new Date().toISOString(),
+      ownerName: ownerName,
+      nextId: nextId,
+      cards: JSON.parse(JSON.stringify(cards))
+    };
+    var filename = "backup-citazioni-" + todayIso() + ".json";
+    var blob = new Blob([JSON.stringify(payload, null, 2)],
+      { type: "application/json;charset=utf-8" });
+    if (exportObjectUrl) URL.revokeObjectURL(exportObjectUrl);
+    exportObjectUrl = URL.createObjectURL(blob);
+    exportFile = null;
+    try {
+      exportFile = new File([blob], filename, { type: "application/json" });
+    } catch (e) { exportFile = null; }
+    var link = $("export-download-link");
+    link.href = exportObjectUrl;
+    link.download = filename;
+    var canShareFile = false;
+    try {
+      canShareFile = !!(exportFile && navigator.share && navigator.canShare &&
+        navigator.canShare({ files: [exportFile] }));
+    } catch (e) { canShareFile = false; }
+    showExportResult("Backup pronto (" + filename + "): contiene " + cards.length +
+      (cards.length === 1 ? " carta" : " carte") +
+      ", annotazioni, illustrazioni caricate e nome inclusi. " +
+      "Se il download non parte da solo, tocca «Scarica il file di backup»" +
+      (canShareFile
+        ? ", oppure «Condividi / salva il backup» per salvarlo in File o inviarlo."
+        : "."), true);
+    $("export-share").hidden = !canShareFile;
+    flashExportButton("Backup pronto ✓");
+    /* Tentativo di download immediato, come prima, ma solo dopo che il
+       riquadro è già comparso ed è stato portato in vista: se
+       l'ambiente blocca il download, il riquadro con «Scarica il file
+       di backup» resta davanti agli occhi e niente è silenzioso. */
+    try { link.click(); } catch (e) { /* resta il link visibile */ }
+  } catch (e) {
+    exportFile = null;
+    flashExportButton("Esportazione non riuscita");
+    showExportResult("Esportazione non riuscita: il browser non è riuscito a " +
+      "preparare il file di backup. Le tue carte non sono state toccate: " +
+      "riprova, e se continua a non funzionare apri la pagina nel browser " +
+      "del telefono o del computer e riprova da lì.", false);
+  }
+}
+
+function shareExportFailed() {
+  showExportResult("La condivisione non è riuscita in questa finestra: " +
+    "tocca «Scarica il file di backup» per scaricare il file JSON.", true);
+  $("export-share").hidden = true;
+}
+
+function shareExport() {
+  if (!exportFile || shareInFlight || !navigator.share) return;
+  shareInFlight = true;
+  var result;
+  try {
+    result = navigator.share({
+      files: [exportFile],
+      title: "Backup Citazioni collezionabili"
+    });
+  } catch (e) {
+    shareInFlight = false;
+    shareExportFailed();
+    return;
+  }
+  if (result && result.then) {
+    result.then(function () {
+      shareInFlight = false;
+    }, function (err) {
+      shareInFlight = false;
+      if (err && err.name === "AbortError") return; /* annullato da chi usa */
+      shareExportFailed();
+    });
+  } else {
+    shareInFlight = false;
+  }
+}
+
+function backupError(message) {
+  showNotice("Importazione non riuscita: " + message +
+    " Le tue carte attuali non sono state toccate.");
+  var notice = $("notice");
+  if (notice.scrollIntoView) notice.scrollIntoView({ behavior: "smooth", block: "center" });
+}
+
+function isPlainObject(value) {
+  return !!value && typeof value === "object" && !Array.isArray(value);
+}
+
+function optionalString(value, field, index) {
+  if (value === undefined || value === null) return "";
+  if (typeof value !== "string") {
+    throw new Error("la carta " + (index + 1) + " ha un campo «" + field + "» non valido.");
+  }
+  return value;
+}
+
+/** Valida e normalizza un backup già parsato. Lancia un Error con un
+    messaggio leggibile se il file non è un backup valido; in quel caso
+    chi chiama non tocca i dati esistenti. Accetta anche backup senza id
+    o senza immagine (assegna id progressivi e nessuna illustrazione). */
+function validateBackup(data) {
+  if (!isPlainObject(data)) {
+    throw new Error("il file non contiene un backup di Citazioni collezionabili.");
+  }
+  if (data.format !== BACKUP_FORMAT) {
+    throw new Error("il file non è un backup di Citazioni collezionabili (formato non riconosciuto).");
+  }
+  if (typeof data.version !== "number" || data.version < 1 || data.version > BACKUP_VERSION) {
+    throw new Error("la versione del backup (" + data.version + ") non è supportata da questa pagina.");
+  }
+  if (!Array.isArray(data.cards)) {
+    throw new Error("nel backup manca l'elenco delle carte.");
+  }
+  if (data.cards.length > 10000) {
+    throw new Error("il backup contiene troppe carte (" + data.cards.length + ").");
+  }
+  var seenIds = {};
+  var maxId = 0;
+  var imported = data.cards.map(function (raw, index) {
+    if (!isPlainObject(raw)) {
+      throw new Error("la carta " + (index + 1) + " del backup non è valida.");
+    }
+    var quote = optionalString(raw.quote, "citazione", index).trim();
+    var book = optionalString(raw.book, "libro", index).trim();
+    var author = optionalString(raw.author, "autore", index).trim();
+    if (!quote || !book || !author) {
+      throw new Error("la carta " + (index + 1) + " del backup è incompleta (servono citazione, libro e autore).");
+    }
+    var id = raw.id;
+    if (id === undefined || id === null) {
+      id = index + 1;
+      while (seenIds[id]) id++;
+    }
+    if (typeof id !== "number" || !isFinite(id) || Math.floor(id) !== id || id <= 0 || seenIds[id]) {
+      throw new Error("la carta " + (index + 1) + " del backup ha un numero non valido o duplicato.");
+    }
+    seenIds[id] = true;
+    if (id > maxId) maxId = id;
+    var notedOn = optionalString(raw.notedOn, "data", index).trim();
+    if (notedOn && !/^\d{4}-\d{2}-\d{2}$/.test(notedOn)) {
+      throw new Error("la carta " + (index + 1) + " del backup ha una data non valida.");
+    }
+    var image = raw.image === undefined ? null : raw.image;
+    if (image !== null &&
+        (typeof image !== "string" ||
+         !/^data:image\/(png|jpeg|jpg|webp|gif);base64,[A-Za-z0-9+/=\s]+$/.test(image))) {
+      throw new Error("l'illustrazione della carta " + (index + 1) + " del backup non è valida.");
+    }
+    return {
+      id: id,
+      quote: quote,
+      book: book,
+      author: author,
+      page: optionalString(raw.page, "pagina", index),
+      notedOn: notedOn,
+      annotation: optionalString(raw.annotation, "annotazione", index),
+      annotationIsExample: raw.annotationIsExample === true,
+      emotion: optionalString(raw.emotion, "emozione", index),
+      palette: PALETTES[raw.palette] ? raw.palette : "notte",
+      motif: MOTIFS[raw.motif] ? raw.motif : "stelle",
+      image: image
+    };
+  });
+  var importedNextId = typeof data.nextId === "number" && data.nextId > maxId
+    ? Math.floor(data.nextId)
+    : maxId + 1;
+  /* Backup vecchi senza nome: ownerName resta null e chi importa
+     conserva il nome già impostato su questo dispositivo. */
+  var importedOwnerName = null;
+  if (data.ownerName !== undefined) {
+    if (typeof data.ownerName !== "string") {
+      throw new Error("il nome del lettore nel backup non è valido.");
+    }
+    importedOwnerName = data.ownerName.trim().replace(/\s+/g, " ").slice(0, 60);
+  }
+  return { cards: imported, nextId: importedNextId, ownerName: importedOwnerName };
+}
+
+function handleImportFile(file) {
+  if (!file) return;
+  if (file.size > 30 * 1024 * 1024) {
+    backupError("il file è troppo grande per essere un backup di carte.");
+    return;
+  }
+  var reader = new FileReader();
+  reader.onload = function () {
+    var parsed;
+    try {
+      parsed = JSON.parse(String(reader.result || ""));
+    } catch (e) {
+      backupError("il file scelto non è un JSON valido.");
+      return;
+    }
+    var validated;
+    try {
+      validated = validateBackup(parsed);
+    } catch (e) {
+      backupError(e.message || "il contenuto del file non è valido.");
+      return;
+    }
+    pendingImport = validated;
+    var withImages = validated.cards.filter(function (c) { return !!c.image; }).length;
+    $("import-text").textContent =
+      "Il backup contiene " + validated.cards.length +
+      (validated.cards.length === 1 ? " carta" : " carte") +
+      (withImages ? " (" + withImages + (withImages === 1 ? " con illustrazione" : " con illustrazioni") + ")" : "") +
+      " e sostituirà le " + cards.length +
+      (cards.length === 1 ? " carta attuale" : " carte attuali") + " del mazzo." +
+      (validated.ownerName
+        ? " Le carte saranno firmate «" + validated.ownerName + "»."
+        : "");
+    $("import-overlay").hidden = false;
+    syncOverlayLock();
+    $("import-cancel").focus({ preventScroll: true });
+  };
+  reader.onerror = function () {
+    backupError("non sono riuscito a leggere il file scelto.");
+  };
+  reader.readAsText(file);
+}
+
+function closeImport() {
+  $("import-overlay").hidden = true;
+  pendingImport = null;
+  syncOverlayLock();
+}
+
+function confirmImport() {
+  if (!pendingImport) { closeImport(); return; }
+  var previousCards = cards;
+  var previousNextId = nextId;
+  var previousOwnerName = ownerName;
+  cards = pendingImport.cards;
+  nextId = pendingImport.nextId;
+  if (pendingImport.ownerName !== null) ownerName = pendingImport.ownerName;
+  var saved = false;
+  try {
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ cards: cards, nextId: nextId, ownerName: ownerName }));
+    saved = true;
+  } catch (e) {
+    saved = false;
+  }
+  if (!saved) {
+    /* Spazio insufficiente o storage bloccato: si torna al mazzo di prima. */
+    cards = previousCards;
+    nextId = previousNextId;
+    ownerName = previousOwnerName;
+    closeImport();
+    backupError("il browser non ha spazio sufficiente per salvare questo backup (forse troppe illustrazioni).");
+    return;
+  }
+  var count = cards.length;
+  closeImport();
+  search = ""; emotionFilter = "Tutte"; $("cerca").value = "";
+  flippedIds = {};
+  drawnId = null; drawnFlipped = false;
+  renderAll();
+  renderPreview("add");
+  showNotice("Backup importato: il mazzo ora contiene " + count +
+    (count === 1 ? " carta" : " carte") + ", salvate in questo browser.");
+  $("mazzo").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+/* ---------- Eventi ---------- */
+function initControls() {
+  /* Suggerimenti emozione e motivi */
+  $("emozioni-suggerite").innerHTML = EMOTIONS.map(function (e) {
+    return '<option value="' + esc(e) + '"></option>';
+  }).join("");
+  var motifOptions = Object.keys(MOTIFS).map(function (key) {
+    return '<option value="' + key + '">' + esc(MOTIFS[key]) + "</option>";
+  }).join("");
+  $("add-motif").innerHTML = motifOptions;
+  $("edit-motif").innerHTML = motifOptions;
+  $("add-motif").value = "stelle";
+  $("add-date").value = todayIso();
+  renderPalettePicker("add");
+  renderPalettePicker("edit");
+
+  $("open-add-top").addEventListener("click", openAdd);
+  $("open-add").addEventListener("click", openAdd);
+  $("add-cancel").addEventListener("click", closeAdd);
+  $("add-form").addEventListener("submit", submitAdd);
+  $("edit-form").addEventListener("submit", submitEdit);
+  /* Come per «Salva nome»: click, rilascio del dito e Invio nei campi a
+     riga singola salvano senza dipendere dal submit del form. Invio nel
+     campo emozione resta alla scelta dal suggerimento, nelle aree di
+     testo va a capo. */
+  [["add-save", submitAdd, "add-form"], ["edit-save", submitEdit, "edit-form"]]
+    .forEach(function (wiring) {
+      var btn = $(wiring[0]);
+      var handler = wiring[1];
+      btn.addEventListener("click", handler);
+      btn.addEventListener("pointerup", function (e) {
+        if (e.pointerType === "touch" || e.pointerType === "pen") handler(e);
+      });
+      $(wiring[2]).addEventListener("keydown", function (e) {
+        if (e.key !== "Enter") return;
+        var t = e.target;
+        if (!t || (t.tagName !== "INPUT" && t.tagName !== "SELECT")) return;
+        if (t.type === "file" || t.hasAttribute("list")) return;
+        handler(e);
+      });
+    });
+  $("edit-cancel").addEventListener("click", closeEdit);
+  $("delete-cancel").addEventListener("click", closeDelete);
+  $("delete-confirm").addEventListener("click", confirmDelete);
+  $("draw-btn").addEventListener("click", drawCard);
+  initDeckControls();
+  $("owner-form").addEventListener("submit", submitOwnerName);
+  $("owner-save").addEventListener("click", submitOwnerName);
+  /* Tocco diretto, come per il giro delle carte: se il click sintetico
+     non arriva, il salvataggio avviene al rilascio del dito. */
+  $("owner-save").addEventListener("pointerup", function (e) {
+    if (e.pointerType === "touch" || e.pointerType === "pen") submitOwnerName(e);
+  });
+  $("owner-name").addEventListener("keydown", function (e) {
+    if (e.key === "Enter") submitOwnerName(e);
+  });
+  $("export-backup").addEventListener("click", exportBackup);
+  /* Tocco diretto, come per «Salva nome» e «Salva la carta»: nella
+     finestra incorporata il click sintetico dopo il tocco può non
+     arrivare, quindi l'esportazione parte anche al rilascio del dito.
+     exportBackup scarta il secondo evento dello stesso gesto. */
+  $("export-backup").addEventListener("pointerup", function (e) {
+    if (e.pointerType === "touch" || e.pointerType === "pen") exportBackup();
+  });
+  $("export-share").addEventListener("click", shareExport);
+  $("export-share").addEventListener("pointerup", function (e) {
+    if (e.pointerType === "touch" || e.pointerType === "pen") shareExport();
+  });
+  $("import-backup-file").addEventListener("change", function (e) {
+    handleImportFile(e.target.files && e.target.files[0]);
+    e.target.value = "";
+  });
+  $("import-cancel").addEventListener("click", closeImport);
+  $("import-confirm").addEventListener("click", confirmImport);
+
+  $("cerca").addEventListener("input", function (e) {
+    search = e.target.value;
+    renderGrid();
+  });
+  $("emotion-chips").addEventListener("click", function (e) {
+    var btn = e.target.closest("[data-emotion]");
+    if (!btn) return;
+    emotionFilter = btn.getAttribute("data-emotion");
+    renderChips();
+    renderGrid();
+  });
+  /* Ingrandisci = una carta in meno per riga (carte più grandi);
+     Riduci = una in più per riga (carte più piccole). */
+  renderZoomControls();
+  $("zoom-in").addEventListener("click", function () { setZoomCols(zoomCols - 1); });
+  $("zoom-out").addEventListener("click", function () { setZoomCols(zoomCols + 1); });
+
+  /* Anteprima dal vivo nei form */
+  ["add", "edit"].forEach(function (scope) {
+    ["quote", "book", "author", "page", "date", "emotion", "annotation", "motif"].forEach(function (name) {
+      $(scope + "-" + name).addEventListener("input", function () { renderPreview(scope); });
+      $(scope + "-" + name).addEventListener("change", function () { renderPreview(scope); });
+    });
+  });
+
+  /* Stato del tocco sulle carte, condiviso da click/tocco/tastiera.
+     Un tocco gira la carta una sola volta: al rilascio del dito
+     (pointerup/touchend) oppure, col mouse, al click. Il click
+     sintetico che alcuni browser generano dopo il tocco viene
+     soppresso, ma la soppressione si azzera a ogni nuovo gesto
+     (pointerdown/touchstart/tasto), così un secondo tocco anche
+     immediato rigira la carta, e un click vero senza tocco prima
+     (mouse, tecnologie assistive) gira sempre. La chiave è
+     contesto+id, non l'elemento: vale anche se la griglia viene
+     ridisegnata tra tocco e click. */
+  var tapStart = null;
+  var suppressClick = { key: null, time: 0 };
+  function sceneKey(scene) {
+    return scene.getAttribute("data-context") + ":" + scene.getAttribute("data-card-id");
+  }
+  function tapScene(target) {
+    if (!target || !target.closest) return null;
+    if (target.closest("[data-action]")) return null;
+    return target.closest(".card-scene");
+  }
+  function beginTap(target, x, y) {
+    var scene = tapScene(target);
+    if (scene) suppressClick = { key: null, time: 0 };
+    tapStart = scene ? { scene: scene, x: x, y: y, time: Date.now() } : null;
+  }
+  function endTap(target, x, y) {
+    if (!tapStart) return;
+    var start = tapStart;
+    tapStart = null;
+    if (tapScene(target) !== start.scene) return;
+    /* Tocco breve e quasi fermo: uno scroll o una pressione lunga
+       non devono girare la carta. */
+    if (Math.hypot(x - start.x, y - start.y) > 14 || Date.now() - start.time > 700) return;
+    suppressClick = { key: sceneKey(start.scene), time: Date.now() };
+    flipScene(start.scene);
+  }
+
+  /* Pressione prolungata su una carta del mazzo (o pescata): dopo una
+     breve pressione ferma la carta si solleva in primo piano, al
+     centro e ingrandita, con lo sfondo sfocato; al rilascio torna al
+     suo posto. Mostra il lato già visibile, fronte o retro. Il tocco
+     breve continua a girare la carta: se ci si muove (scorrimento)
+     la pressione si annulla, e quando la carta si solleva il tocco
+     in corso viene consumato, così al rilascio non si gira e il
+     click che segue viene soppresso. Le anteprime nei moduli non
+     si sollevano, e i pulsanti Modifica/Elimina restano fuori dal
+     gesto (tapScene li esclude già). */
+  var pressState = null;
+  var liftCloseTimer = null;
+  var liftSettleTimer = null;
+  var liftReturn = null;
+  var LIFT_DELAY = 420;
+  function liftableScene(target) {
+    var scene = tapScene(target);
+    if (!scene) return null;
+    var context = scene.getAttribute("data-context");
+    return (context === "grid" || context === "drawn") ? scene : null;
+  }
+  function beginPress(target, x, y, button) {
+    if (button !== undefined && button !== 0) return;
+    var scene = liftableScene(target);
+    /* Un solo gesto alla volta: il secondo canale (pointer + touch)
+       e un secondo dito vengono ignorati. */
+    if (!scene || pressState) return;
+    pressState = { scene: scene, x: x, y: y, opened: false, timer: null };
+    scene.classList.add("is-pressing");
+    pressState.timer = setTimeout(openLift, LIFT_DELAY);
+  }
+  function cancelPendingPress() {
+    if (!pressState || pressState.opened) return;
+    clearTimeout(pressState.timer);
+    pressState.scene.classList.remove("is-pressing");
+    pressState = null;
+  }
+  function movePress(x, y) {
+    if (!pressState || pressState.opened) return;
+    if (Math.hypot(x - pressState.x, y - pressState.y) > 12) {
+      /* Movimento: è uno scorrimento, non una pressione. */
+      cancelPendingPress();
+      tapStart = null;
+    }
+  }
+  function openLift() {
+    if (!pressState || pressState.opened) return;
+    var scene = pressState.scene;
+    if (!document.contains(scene)) { cancelPendingPress(); return; }
+    pressState.opened = true;
+    tapStart = null;
+    scene.classList.remove("is-pressing");
+    if (liftCloseTimer) { clearTimeout(liftCloseTimer); liftCloseTimer = null; }
+    if (liftSettleTimer) { clearTimeout(liftSettleTimer); liftSettleTimer = null; }
+    var lift = $("card-lift");
+    var box = $("card-lift-box");
+    var rect = scene.getBoundingClientRect();
+    var fromGrid = scene.getAttribute("data-context") === "grid";
+    lift.hidden = false;
+    document.documentElement.classList.add("lift-open");
+    var vw = window.innerWidth;
+    var vh = lift.clientHeight || window.innerHeight;
+    /* Misura ben leggibile, intera sullo schermo, con spazio per
+       l'indicazione in basso. Se la carta è già grande (1 per riga,
+       pescata, desktop) si solleva comunque, centrata e a fuoco. */
+    var targetW = Math.max(120, Math.min(
+      Math.max(rect.width * 1.15, Math.min(430, vw * 0.9)),
+      vw * 0.92, (vh - 110) * 5 / 7));
+    var scale = targetW / rect.width;
+    var clone = scene.cloneNode(true);
+    clone.removeAttribute("role");
+    clone.removeAttribute("tabindex");
+    clone.setAttribute("aria-hidden", "true");
+    clone.classList.remove("is-pressing");
+    var tilt = clone.querySelector(".card-tilt");
+    if (tilt) tilt.style.transform = "";
+    /* Lato visibile già assestato, anche se il giro era in corso. */
+    var inner = clone.querySelector(".card-inner");
+    if (inner) inner.classList.toggle("show-back", inner.classList.contains("is-flipped"));
+    clone.querySelectorAll("[data-action]").forEach(function (btn) { btn.tabIndex = -1; });
+    var quote = clone.querySelector("blockquote.quote");
+    if (fromGrid) {
+      /* La misura della citazione si ricalcola per la carta alla
+         sua larghezza finale: quella in linea era tarata sulla
+         carta piccola nel mazzo. */
+      if (quote) quote.style.fontSize = "";
+    } else {
+      /* Carta pescata: le sue misure sono fisse in px, quindi il
+         clone nasce alla larghezza di partenza e viene reso con
+         zoom alla larghezza finale (il browser ridisegna testo e
+         disegno alla misura vera, come con lo zoom di pagina).
+         La citazione conserva la misura già tarata, scalata
+         dallo zoom insieme al resto. */
+      clone.style.width = rect.width + "px";
+      clone.style.zoom = String(scale);
+      if (quote) quote.setAttribute("data-lift-fixed", "1");
+    }
+    /* Stesse regole di misura della carta di partenza: proporzionali
+       per il mazzo, piene per la carta pescata. Il contenitore ha
+       da subito la larghezza finale: è l'animazione a partire
+       dalla scala inversa, non la carta a essere ingrandita. */
+    box.classList.toggle("grid", fromGrid);
+    box.innerHTML = "";
+    box.appendChild(clone);
+    box.style.width = targetW + "px";
+    var dx = (rect.left + rect.width / 2) - vw / 2;
+    var dy = (rect.top + rect.height / 2) - vh / 2;
+    liftReturn = { scene: scene, boxWidth: targetW };
+    box.style.transition = "none";
+    box.style.transform = "translate(" + dx + "px," + dy + "px) scale(" + (1 / scale) + ")";
+    lift.classList.remove("is-open");
+    void box.offsetWidth;
+    box.style.transition = "";
+    lift.classList.add("is-open");
+    box.style.transform = "translate(0px,0px) scale(1)";
+    /* Animazione finita: via la trasformazione, così la carta
+       resta disegnata alla misura reale senza alcun livello
+       scalato che il browser possa rasterizzare sfocato. */
+    var reduced = window.matchMedia &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var opened = liftReturn;
+    liftSettleTimer = setTimeout(function () {
+      liftSettleTimer = null;
+      if (liftReturn === opened && !lift.hidden) box.style.transform = "none";
+    }, reduced ? 0 : 420);
+    var srcAnn = scene.querySelector(".annotation-wrap");
+    var cloneAnn = clone.querySelector(".annotation-wrap");
+    if (srcAnn && cloneAnn) cloneAnn.scrollTop = srcAnn.scrollTop * scale;
+    scheduleQuoteFit();
+  }
+  function closeLift() {
+    var lift = $("card-lift");
+    var box = $("card-lift-box");
+    if (lift.hidden) return;
+    if (liftSettleTimer) { clearTimeout(liftSettleTimer); liftSettleTimer = null; }
+    lift.classList.remove("is-open");
+    var dx = 0, dy = 0, scale = 1;
+    if (liftReturn && document.contains(liftReturn.scene)) {
+      var rect = liftReturn.scene.getBoundingClientRect();
+      dx = (rect.left + rect.width / 2) - window.innerWidth / 2;
+      dy = (rect.top + rect.height / 2) - (lift.clientHeight || window.innerHeight) / 2;
+      scale = rect.width / liftReturn.boxWidth;
+    }
+    box.style.transform = "translate(" + dx + "px," + dy + "px) scale(" + scale + ")";
+    var reduced = window.matchMedia &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (liftCloseTimer) clearTimeout(liftCloseTimer);
+    liftCloseTimer = setTimeout(function () {
+      liftCloseTimer = null;
+      lift.hidden = true;
+      box.innerHTML = "";
+      box.style.transform = "";
+      box.style.width = "";
+      document.documentElement.classList.remove("lift-open");
+      liftReturn = null;
+    }, reduced ? 0 : 340);
+  }
+  function endPress() {
+    if (!pressState) return;
+    var state = pressState;
+    pressState = null;
+    clearTimeout(state.timer);
+    state.scene.classList.remove("is-pressing");
+    if (state.opened) {
+      /* Al rilascio la carta torna nel mazzo senza girarsi: il
+         click che segue viene soppresso come dopo un tocco. */
+      suppressClick = { key: sceneKey(state.scene), time: Date.now() };
+      closeLift();
+    }
+  }
+  function cancelPress() {
+    if (!pressState) return;
+    if (pressState.opened) {
+      suppressClick = { key: sceneKey(pressState.scene), time: Date.now() };
+      closeLift();
+      pressState = null;
+    } else {
+      cancelPendingPress();
+    }
+  }
+
+  document.addEventListener("click", function (e) {
+    /* Nel deck, il click che segue uno swipe laterale ha già
+       sfogliato: non deve anche girare la carta centrale né
+       attivare altro. La soppressione si consuma qui e si azzera
+       a ogni nuovo gesto nel deck. */
+    if (deckOpen && deckMoved > 12 && e.target.closest("#deck-browser")) {
+      deckMoved = 0;
+      return;
+    }
+    var paletteBtn = e.target.closest("[data-palette]");
+    if (paletteBtn) {
+      var scope = paletteBtn.getAttribute("data-scope");
+      formState[scope].palette = paletteBtn.getAttribute("data-palette");
+      renderPalettePicker(scope);
+      renderPreview(scope);
+      return;
+    }
+    var copyBtn = e.target.closest("[data-copy-prompt]");
+    if (copyBtn) {
+      copyPrompt(copyBtn.getAttribute("data-copy-prompt"));
+      return;
+    }
+    var removeBtn = e.target.closest("[data-remove-image]");
+    if (removeBtn) {
+      var rScope = removeBtn.getAttribute("data-remove-image");
+      formState[rScope].image = null;
+      renderPreview(rScope);
+      setImageMessage(rScope, "Immagine rimossa: la carta torna alla palette.");
+      return;
+    }
+    var actionBtn = e.target.closest("[data-action]");
+    if (actionBtn) {
+      e.stopPropagation();
+      var card = cards.find(function (c) { return c.id === Number(actionBtn.getAttribute("data-id")); });
+      if (!card) return;
+      if (actionBtn.getAttribute("data-action") === "edit") openEdit(card);
+      else openDelete(card);
+      return;
+    }
+    var scene = e.target.closest(".card-scene");
+    if (scene) {
+      /* Carta appena sollevata e rilasciata: il click di chiusura
+         non deve girarla mentre torna nel mazzo. */
+      if (liftReturn && liftReturn.scene === scene && !$("card-lift").hidden) return;
+      /* Se il tocco ha già girato la carta al rilascio del dito, il
+         click sintetico che segue non deve girarla una seconda volta
+         (annullando il giro). La soppressione vale una volta sola e
+         si azzera a ogni nuovo gesto: vedi beginTap qui sopra. */
+      if (suppressClick.key === sceneKey(scene) && Date.now() - suppressClick.time < 900) {
+        suppressClick = { key: null, time: 0 };
+        return;
+      }
+      flipScene(scene);
+    }
+  });
+
+  /* Tocco diretto sulla carta: in alcuni browser touch il click delegato
+     su elementi non interattivi non scatta (o arriva in ritardo), e la
+     carta sembrava non girarsi affatto. Il giro avviene al rilascio del
+     dito. Pointer Events e Touch Events sono entrambi ascoltati: il
+     primo che arriva consuma il tocco (tapStart torna null), l'altro
+     non gira una seconda volta; così il giro avviene anche se in una
+     finestra incorporata uno dei due canali non viene consegnato. */
+  document.addEventListener("pointerdown", function (e) {
+    if (e.pointerType === "touch" || e.pointerType === "pen") {
+      beginTap(e.target, e.clientX, e.clientY);
+    } else if (tapScene(e.target)) {
+      /* Nuovo gesto col mouse: nessuna soppressione deve restare. */
+      suppressClick = { key: null, time: 0 };
+    }
+    beginPress(e.target, e.clientX, e.clientY, e.button);
+    /* Col mouse il rilascio deve arrivare anche fuori dalla carta,
+       altrimenti la carta sollevata resterebbe in primo piano. */
+    if (pressState && e.pointerType === "mouse" && e.pointerId !== undefined) {
+      try { pressState.scene.setPointerCapture(e.pointerId); } catch (err) {}
+    }
+  });
+  document.addEventListener("lostpointercapture", function () { cancelPress(); });
+  document.addEventListener("pointermove", function (e) {
+    movePress(e.clientX, e.clientY);
+  });
+  document.addEventListener("pointerup", function (e) {
+    endPress();
+    if (e.pointerType === "touch" || e.pointerType === "pen") {
+      endTap(e.target, e.clientX, e.clientY);
+    }
+  });
+  document.addEventListener("pointercancel", function () {
+    tapStart = null;
+    cancelPress();
+  });
+  document.addEventListener("touchstart", function (e) {
+    var t = e.changedTouches && e.changedTouches[0];
+    if (t) {
+      beginTap(e.target, t.clientX, t.clientY);
+      beginPress(e.target, t.clientX, t.clientY, 0);
+    }
+  }, { passive: true });
+  document.addEventListener("touchmove", function (e) {
+    var t = e.changedTouches && e.changedTouches[0];
+    if (t) movePress(t.clientX, t.clientY);
+  }, { passive: true });
+  /* Carta sollevata: il dito può spostarsi senza far scorrere la
+     pagina dietro né far annullare il gesto dal browser. Prima del
+     sollevamento lo scorrimento resta libero (e annulla la
+     pressione, vedi movePress). */
+  document.addEventListener("touchmove", function (e) {
+    if (!$("card-lift").hidden) e.preventDefault();
+  }, { passive: false });
+  document.addEventListener("touchend", function (e) {
+    var t = e.changedTouches && e.changedTouches[0];
+    endPress();
+    if (t) endTap(e.target, t.clientX, t.clientY);
+  }, { passive: true });
+  document.addEventListener("touchcancel", function () {
+    tapStart = null;
+    cancelPress();
+  }, { passive: true });
+  /* Pressione prolungata senza menu di sistema né trascinamento
+     dell'immagine caricata; la selezione del testo è già esclusa
+     dallo stile della carta. */
+  document.addEventListener("contextmenu", function (e) {
+    if (liftableScene(e.target)) e.preventDefault();
+  });
+  document.addEventListener("dragstart", function (e) {
+    if (liftableScene(e.target)) e.preventDefault();
+  });
+  window.addEventListener("blur", function () {
+    tapStart = null;
+    cancelPress();
+  });
+
+  document.addEventListener("change", function (e) {
+    var fileInput = e.target.closest ? e.target.closest("[data-image-file]") : null;
+    if (!fileInput) return;
+    var scope = fileInput.getAttribute("data-image-file");
+    handleImageFile(scope, fileInput.files && fileInput.files[0]);
+    fileInput.value = "";
+  });
+
+  document.addEventListener("focus", function (e) {
+    if (e.target.matches && e.target.matches("[data-prompt-fallback]")) e.target.select();
+  }, true);
+
+  /* Tastiera: Invio/Spazio sulla carta la gira; nel deck le frecce
+     sfogliano e il fuoco resta dentro finché è aperto. Con un
+     dialogo aperto sopra il deck, frecce ed Escape agiscono sul
+     dialogo, non sul deck dietro. */
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") {
+      if (!$("card-lift").hidden) closeLift();
+      else if (!$("import-overlay").hidden) closeImport();
+      else if (!$("delete-overlay").hidden) closeDelete();
+      else if (!$("edit-overlay").hidden) closeEdit();
+      else if (deckOpen) closeDeck();
+      return;
+    }
+    if (deckOpen && !deckDialogOpen()) {
+      if (e.key === "ArrowRight") {
+        e.preventDefault();
+        deckGoTo(deckIndex + 1);
+        return;
+      }
+      if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        deckGoTo(deckIndex - 1);
+        return;
+      }
+      if (e.key === "Tab") {
+        var focusable = Array.prototype.slice.call(
+          $("deck-browser").querySelectorAll('button:not([disabled]), [tabindex="0"]'));
+        if (focusable.length) {
+          var first = focusable[0];
+          var last = focusable[focusable.length - 1];
+          if (!$("deck-browser").contains(document.activeElement)) {
+            e.preventDefault();
+            (e.shiftKey ? last : first).focus({ preventScroll: true });
+          } else if (e.shiftKey && document.activeElement === first) {
+            e.preventDefault();
+            last.focus({ preventScroll: true });
+          } else if (!e.shiftKey && document.activeElement === last) {
+            e.preventDefault();
+            first.focus({ preventScroll: true });
+          }
+        }
+        return;
+      }
+    }
+    var scene = e.target.classList && e.target.classList.contains("card-scene") ? e.target : null;
+    if (!scene || !$("card-lift").hidden) return;
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      suppressClick = { key: null, time: 0 };
+      flipScene(scene);
+      suppressClick = { key: sceneKey(scene), time: Date.now() };
+    }
+  });
+
+  /* Tilt + riflesso olografico che segue il mouse. Solo mouse: col dito
+     la carta deve restare ferma sotto il tocco, altrimenti il browser
+     può annullare il click e la carta non si gira. */
+  document.addEventListener("pointermove", function (e) {
+    if (e.pointerType && e.pointerType !== "mouse") return;
+    var scene = e.target.closest ? e.target.closest(".card-scene") : null;
+    if (!scene) return;
+    var rect = scene.getBoundingClientRect();
+    var px = (e.clientX - rect.left) / rect.width;
+    var py = (e.clientY - rect.top) / rect.height;
+    var tilt = scene.querySelector(".card-tilt");
+    if (tilt) {
+      tilt.style.transform = "rotateX(" + ((0.5 - py) * 14) + "deg) rotateY(" +
+        ((px - 0.5) * 16) + "deg) scale(1.02)";
+    }
+    scene.querySelectorAll(".card-holo").forEach(function (holo) {
+      holo.style.setProperty("--mx", Math.round(px * 100) + "%");
+      holo.style.setProperty("--my", Math.round(py * 100) + "%");
+    });
+    var front = scene.querySelector("[data-holo-front]");
+    var back = scene.querySelector("[data-holo-back]");
+    if (front) front.style.opacity = "0.85";
+    if (back) back.style.opacity = "0.6";
+  });
+  document.addEventListener("pointerout", function (e) {
+    if (e.pointerType && e.pointerType !== "mouse") return;
+    var scene = e.target.closest ? e.target.closest(".card-scene") : null;
+    if (!scene) return;
+    if (e.relatedTarget && scene.contains(e.relatedTarget)) return;
+    var tilt = scene.querySelector(".card-tilt");
+    if (tilt) tilt.style.transform = "rotateX(0deg) rotateY(0deg)";
+    scene.querySelectorAll(".card-holo").forEach(function (holo) {
+      holo.style.setProperty("--mx", "50%");
+      holo.style.setProperty("--my", "50%");
+    });
+    var front = scene.querySelector("[data-holo-front]");
+    var back = scene.querySelector("[data-holo-back]");
+    if (front) front.style.opacity = "0.5";
+    if (back) back.style.opacity = "0.35";
+  });
+
+  /* Chiusura dialoghi cliccando sullo sfondo */
+  $("edit-overlay").addEventListener("click", function (e) {
+    if (e.target === this) closeEdit();
+  });
+  $("delete-overlay").addEventListener("click", function (e) {
+    if (e.target === this) closeDelete();
+  });
+  $("import-overlay").addEventListener("click", function (e) {
+    if (e.target === this) closeImport();
+  });
+}
+
+loadState();
+loadZoom();
+initControls();
+renderAll();
+renderPreview("add");
+</script>
+</body>
+</html>
