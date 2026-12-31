@@ -1,0 +1,1402 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>Citazioni collezionabili — ex-libris digitale</title>
+<meta name="description" content="Le tue citazioni come carte da collezione: davanti il libro, dietro ci sei tu." />
+<style>
+  :root{
+    color-scheme: light dark;
+    --bg:#f4ecdd; --surface:#fbf6ea; --text:#2b2118; --dim:#6f5b43;
+    --border:#ddcdaa; --accent:#7a2e35; --on-accent:#fbf6ea; --gold:#b8862f;
+    --danger:#8a2b2b; --radius:14px;
+    --serif:Georgia,"Palatino Linotype","Book Antiqua","Times New Roman",serif;
+    --sans:system-ui,-apple-system,"Segoe UI",sans-serif;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#171310; --surface:#241c16; --text:#f0e6d4; --dim:#b3a186;
+      --border:#453626; --accent:#d8a24a; --on-accent:#241c16; --gold:#d8a24a;
+      --danger:#e08a8a;
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; font-family:var(--sans); color:var(--text);
+    background:radial-gradient(1200px 500px at 50% -10%,rgba(184,134,47,.14),transparent 60%),var(--bg);
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]){min-height:2.25rem}
+  button{font:inherit;cursor:pointer}
+  a{color:inherit}
+  .serif{font-family:var(--serif)}
+  main{max-width:72rem;margin:0 auto;padding:1.5rem 1rem 4rem}
+  @media(min-width:640px){main{padding-left:1.5rem;padding-right:1.5rem}}
+  header.intro{max-width:42rem;margin:0 auto;text-align:center}
+  .kicker{font-size:12px;font-weight:600;letter-spacing:.32em;text-transform:uppercase;color:var(--dim);margin:0}
+  h1{font-family:var(--serif);font-weight:500;font-size:2.25rem;line-height:1.15;text-wrap:balance;margin:.5rem 0 0}
+  h2{font-family:var(--serif);font-weight:500;font-size:1.875rem;line-height:1.2;margin:0}
+  .lede{margin:.75rem 0 0;font-size:1rem;line-height:1.6;color:var(--dim)}
+  .actions{margin-top:1.25rem;display:flex;flex-wrap:wrap;gap:.75rem;justify-content:center;align-items:center}
+  .btn{display:inline-flex;align-items:center;justify-content:center;border-radius:999px;padding:.625rem 1.25rem;font-weight:600;text-decoration:none;border:1px solid transparent;background:none;color:var(--text)}
+  .btn-primary{background:var(--accent);color:var(--on-accent);box-shadow:0 4px 14px rgba(43,33,24,.25)}
+  .btn-outline{border-color:var(--gold);color:var(--accent)}
+  .btn:disabled{opacity:.5;cursor:default}
+  .stats{margin:1.75rem auto 0;max-width:28rem;display:grid;grid-template-columns:repeat(3,1fr);gap:.75rem}
+  .stat{border:1px solid var(--border);background:var(--surface);border-radius:1rem;padding:.75rem}
+  .stat dd{font-family:var(--serif);font-size:1.875rem;margin:0}
+  .stat dt{margin-top:.125rem;font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);white-space:nowrap}
+  .small-note{margin-top:1rem;font-size:.875rem;line-height:1.6;color:var(--dim)}
+  .notice{max-width:42rem;margin:1.5rem auto 0;border:1px solid var(--gold);background:var(--surface);border-radius:1rem;padding:.75rem 1rem;text-align:center;font-size:.875rem}
+  section{margin-top:4rem;scroll-margin-top:1.5rem}
+  section.draw{margin-top:3rem}
+  .draw-wrap{max-width:28rem;margin:0 auto;text-align:center}
+  .sub{margin-top:.5rem;font-size:.875rem;color:var(--dim);line-height:1.55}
+  .draw-stage{margin-top:1.5rem}
+  .deck-covered{position:relative;width:100%;aspect-ratio:5/7;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:1.5rem}
+  .deck-stack{box-shadow:6px 6px 0 -1px #e7d7b4,12px 12px 0 -2px #d9c391,0 22px 40px rgba(43,33,24,.3)}
+  .frame-inset{pointer-events:none;position:absolute;inset:.75rem;border-radius:12px;border:1px solid rgba(184,134,47,.6)}
+  .monogram{font-family:var(--serif);display:flex;align-items:center;justify-content:center;border-radius:999px;border:2px solid #b8862f;color:#7a2e35;box-shadow:inset 0 0 0 3px #fbf3df,inset 0 0 0 5px rgba(184,134,47,.55)}
+  .monogram-md{width:3.5rem;height:3.5rem;font-size:1.875rem}
+  .monogram-lg{width:6rem;height:6rem;font-size:3rem}
+  .exlibris-label{font-size:11px;font-weight:600;letter-spacing:.3em;text-transform:uppercase;color:#6f5b43;margin:0}
+  .deck-name{font-family:var(--serif);font-size:1.5rem;color:#2b2118;margin:0}
+  .deck-count{margin-top:.75rem;max-width:15rem;font-size:.875rem;color:#6f5b43}
+  .draw-btn{margin-top:1.5rem;padding:.75rem 1.5rem}
+  .draw-caption{margin-top:.75rem;font-size:.875rem;color:var(--dim)}
+
+  /* --- Carta collezionabile: scena 3D, flip, riflesso olografico --- */
+  .card-scene{perspective:1200px;-webkit-tap-highlight-color:transparent;position:relative;display:block;width:100%;aspect-ratio:5/7;cursor:pointer;border-radius:18px;outline:none}
+  .card-scene:focus-visible{box-shadow:0 0 0 4px var(--gold)}
+  .card-tilt{height:100%;width:100%;transform-style:preserve-3d;transition:transform .25s ease-out;will-change:transform}
+  .card-inner{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.2,.7,.25,1.15)}
+  .card-inner.is-flipped{transform:rotateY(180deg)}
+  .card-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:18px;overflow:hidden;box-shadow:0 18px 36px rgba(43,33,24,.28),0 3px 8px rgba(43,33,24,.22),inset 0 0 0 1px rgba(184,134,47,.45)}
+  .card-face-back{transform:rotateY(180deg)}
+  .card-holo{position:absolute;inset:0;overflow:hidden;pointer-events:none;mix-blend-mode:overlay;
+    background:radial-gradient(420px circle at var(--mx,50%) var(--my,50%),rgba(255,255,255,.55),rgba(255,255,255,0) 55%),
+    linear-gradient(115deg,transparent 30%,rgba(255,120,180,.45) 42%,rgba(120,220,255,.45) 50%,rgba(255,230,130,.45) 58%,transparent 72%);
+    background-position:0 0,calc(var(--mx,50%)*1.6) 0;background-size:100% 100%,220% 220%;transition:opacity .3s ease}
+  .card-holo::after{content:"";position:absolute;inset:-45%;
+    background:linear-gradient(115deg,transparent 34%,rgba(255,120,180,.32) 44%,rgba(120,220,255,.32) 51%,rgba(255,230,130,.32) 58%,transparent 68%);
+    animation:holo-drift 7s ease-in-out infinite alternate}
+  @keyframes holo-drift{from{transform:translateX(-16%)}to{transform:translateX(16%)}}
+  .card-paper{background:radial-gradient(600px 300px at 20% 0%,rgba(184,134,47,.16),transparent 55%),repeating-linear-gradient(0deg,rgba(111,91,67,.05) 0 1px,transparent 1px 26px),linear-gradient(160deg,#fbf3df,#f1e3c6);color:#2b2118}
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto}
+    .card-inner,.card-tilt,.card-holo{transition:none}
+    .card-holo::after{animation:none}
+  }
+  .face-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .face-veil{position:absolute;inset:0;background:linear-gradient(180deg,rgba(24,16,10,.62) 0%,rgba(24,16,10,.28) 38%,rgba(24,16,10,.34) 62%,rgba(24,16,10,.72) 100%)}
+  .face-content{position:relative;display:flex;flex-direction:column;height:100%;padding:1.5rem}
+  .card-number{font-size:11px;font-weight:600;letter-spacing:.18em;text-transform:uppercase}
+  .motif{margin:0 auto;flex-shrink:0;padding:.5rem 0;width:7rem;height:7rem}
+  .motif.large{width:9rem;height:9rem}
+  .motif svg{width:100%;height:100%}
+  blockquote.quote{font-family:var(--serif);flex:1;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.35;text-wrap:balance;margin:0;font-size:20px}
+  blockquote.quote.long{font-size:17px}
+  blockquote.quote.large{font-size:26px}
+  .face-foot{padding-top:.75rem;text-align:center}
+  .rule{width:4rem;height:1px;margin:0 auto .75rem}
+  .book-title{font-family:var(--serif);font-style:italic;font-size:1.125rem;margin:0}
+  .book-title.large{font-size:1.25rem}
+  .book-author{margin:.125rem 0 0;font-size:.875rem;letter-spacing:.02em;opacity:.85}
+  .book-emotion{margin:.5rem 0 0;font-size:11px;font-weight:600;letter-spacing:.22em;text-transform:uppercase}
+  .back-content{position:relative;display:flex;flex-direction:column;align-items:center;height:100%;padding:1.5rem;text-align:center}
+  .back-mono{padding:.75rem 0}
+  .back-name{font-family:var(--serif);font-size:1.25rem;color:#2b2118;margin:0}
+  .back-rule{width:4rem;height:1px;background:#b8862f;margin:.75rem 0}
+  .annotation-wrap{min-height:0;flex:1;overflow-y:auto;padding:0 .25rem;width:100%}
+  .annotation{font-family:var(--serif);font-size:17px;line-height:1.65;text-wrap:balance;color:#2b2118;margin:0}
+  .annotation.example,.annotation.empty{color:#8a7355;font-style:italic;font-size:16px}
+  .back-meta{margin: .75rem 0 0;display:grid;grid-template-columns:1fr 1fr;gap:.5rem;width:100%;text-align:center;font-size:12px;color:#6f5b43}
+  .back-meta dt{font-weight:600;letter-spacing:.14em;text-transform:uppercase}
+  .back-meta dd{font-family:var(--serif);margin:.125rem 0 0;font-size:15px;color:#2b2118}
+  .back-actions{margin-top:.75rem;display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center;align-items:center}
+  .btn-edit{border-radius:999px;background:#7a2e35;color:#fbf6ea;border:none;padding:.5rem 1rem;font-size:.875rem;font-weight:600}
+  .btn-delete{border-radius:999px;background:none;border:none;padding:.5rem .75rem;font-size:.875rem;font-weight:600;color:#8a3b3b;text-decoration:underline;text-underline-offset:4px}
+
+  .mazzo-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:.75rem}
+  .search-box{width:100%}
+  @media(min-width:640px){.search-box{width:18rem}}
+  label.field-label,.field-label{display:block;font-size:.875rem;font-weight:600;color:var(--text)}
+  .input{width:100%;border-radius:.75rem;border:1px solid var(--border);background:var(--surface);padding:.625rem .875rem;font-size:1rem;color:var(--text);outline:none;font-family:inherit;margin-top:.375rem}
+  .input:focus{box-shadow:0 0 0 2px var(--gold)}
+  textarea.input{resize:vertical}
+  .chips{margin-top:1rem;display:flex;flex-wrap:wrap;gap:.5rem}
+  .chip{border-radius:999px;border:1px solid var(--border);background:var(--surface);color:var(--text);padding:.5rem 1rem;font-size:.875rem;font-weight:600}
+  .chip[aria-pressed="true"]{border-color:var(--accent);background:var(--accent);color:var(--on-accent)}
+  .grid{margin:2rem 0 0;padding:0;list-style:none;display:grid;grid-template-columns:1fr;gap:2rem}
+  @media(min-width:520px){.grid{grid-template-columns:repeat(2,1fr)}}
+  @media(min-width:1024px){.grid{grid-template-columns:repeat(3,1fr)}}
+  .grid li{margin:0 auto;width:100%;max-width:380px}
+  .empty-box{margin-top:2.5rem;border:1px dashed var(--border);background:var(--surface);border-radius:1.5rem;padding:2.5rem 1.5rem;text-align:center}
+  .empty-box .serif{font-size:1.5rem;margin:0}
+  .empty-box p{max-width:24rem;margin:.5rem auto 0;font-size:.875rem;color:var(--dim);line-height:1.55}
+  .empty-box .btn{margin-top:1rem}
+
+  .add-wrap{max-width:48rem;margin:0 auto}
+  .add-open{margin-top:1.25rem;width:100%;border:1px dashed var(--gold);background:var(--surface);border-radius:1.5rem;padding:2rem 1.5rem;text-align:center;color:var(--text)}
+  .add-open .serif{font-size:1.5rem;display:block}
+  .add-open span.sub2{margin-top:.25rem;display:block;font-size:.875rem;color:var(--dim)}
+  form.card-form{margin-top:1.5rem;display:grid;gap:2rem;border:1px solid var(--border);background:var(--surface);border-radius:1.5rem;padding:1.25rem}
+  @media(min-width:640px){form.card-form{padding:1.75rem}}
+  @media(min-width:768px){form.card-form{grid-template-columns:1fr 300px}}
+  .form-fields{display:flex;flex-direction:column;gap:1rem;min-width:0}
+  .form-2col{display:grid;gap:1rem}
+  @media(min-width:640px){.form-2col{grid-template-columns:1fr 1fr}.form-2col .span2{grid-column:span 2}}
+  .hint{margin-top:.375rem;font-size:.75rem;color:var(--dim)}
+  fieldset{border:none;margin:0;padding:0;min-width:0}
+  legend{padding:0}
+  .palette-row{margin-top:.5rem;display:flex;flex-wrap:wrap;gap:.5rem}
+  .palette-btn{display:flex;align-items:center;gap:.5rem;border-radius:999px;border:1px solid var(--border);background:none;color:var(--text);padding:.5rem .75rem;font-size:.875rem;font-weight:600}
+  .palette-btn[aria-pressed="true"]{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold)}
+  .swatch{width:1.25rem;height:1.25rem;border-radius:999px;border:1px solid rgba(0,0,0,.1);flex-shrink:0}
+  .image-help{margin-top:.375rem;font-size:.875rem;line-height:1.6;color:var(--dim)}
+  .image-row{margin-top:.75rem;display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
+  .file-label{display:inline-flex;align-items:center;min-height:2.25rem;cursor:pointer;border-radius:999px;background:var(--accent);color:var(--on-accent);padding:.625rem 1rem;font-size:.875rem;font-weight:600}
+  .btn-remove-img{background:none;border:none;border-radius:999px;padding:.625rem .75rem;font-size:.875rem;font-weight:600;color:#8a3b3b;text-decoration:underline;text-underline-offset:4px}
+  @media (prefers-color-scheme: dark){.btn-remove-img{color:#e08a8a}}
+  .image-msg{margin-top:.5rem;font-size:.875rem;font-weight:600;color:var(--accent)}
+  .form-error{border-radius:.75rem;background:rgba(138,43,43,.1);padding:.75rem 1rem;font-size:.875rem;font-weight:600;color:var(--danger);margin:0}
+  .form-actions{display:flex;flex-wrap:wrap;gap:.5rem;padding-top:.25rem}
+  .preview-label{margin:0 0 .75rem;font-size:.875rem;font-weight:600;color:var(--dim)}
+  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+
+  footer{max-width:42rem;margin:4rem auto 0;text-align:center;font-size:.875rem;color:var(--dim);line-height:1.6}
+  footer .rule{background:var(--gold);width:6rem;margin:0 auto 1rem}
+  footer .motto{font-family:var(--serif);font-size:1rem;font-style:italic;color:var(--text);margin:0}
+  footer p{margin:.5rem 0 0}
+  footer .btn{margin-top:1rem}
+
+  .overlay{position:fixed;inset:0;z-index:50;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.55);padding:1rem;padding-bottom:max(1rem,env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+  @media(min-width:640px){.overlay{align-items:center}}
+  .overlay[hidden]{display:none}
+  .dialog{width:100%;max-width:28rem;border-radius:1.5rem;background:var(--surface);color:var(--text);padding:1.5rem;box-shadow:0 24px 60px rgba(0,0,0,.35)}
+  .dialog.wide{max-width:32rem;max-height:92vh;overflow-y:auto}
+  .dialog h2{font-size:1.5rem}
+  .dialog .quote-line{font-family:var(--serif);font-style:italic;font-size:15px;color:var(--dim);margin-top:.5rem;line-height:1.55}
+  .dialog-preview{margin:1.25rem auto 0;width:100%;max-width:230px}
+  .dialog-preview-caption{margin-top:.5rem;text-align:center;font-size:.75rem;color:var(--dim)}
+  .dialog .form-fields{margin-top:1.25rem}
+  .dialog-actions{margin-top:1.5rem;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:.5rem}
+  .btn-danger{background:#8a2b2b;color:#fff}
+  .btn-ghost{border-color:var(--border)}
+  [hidden]{display:none !important}
+</style>
+</head>
+<body>
+<main>
+  <header class="intro">
+    <p class="kicker">Ex-libris digitale</p>
+    <h1>Le tue citazioni, come carte da collezione</h1>
+    <p class="lede">Davanti c'è il libro, dietro ci sei tu. Tocca una carta per girarla: sul retro trovi la tua annotazione, la pagina e la data.</p>
+    <div class="actions">
+      <button type="button" class="btn btn-primary" id="open-add-top">+ Nuova citazione</button>
+      <a class="btn btn-outline" href="#mazzo">Sfoglia il mazzo</a>
+      <button type="button" class="btn btn-outline" id="download-html-top">Scarica il file HTML</button>
+    </div>
+    <dl class="stats">
+      <div class="stat"><dd id="stat-total">0</dd><dt>Carte</dt></div>
+      <div class="stat"><dd id="stat-books">0</dd><dt>Libri</dt></div>
+      <div class="stat"><dd id="stat-annotated">0</dd><dt>Annotate</dt></div>
+    </dl>
+    <p class="small-note">Ogni carta è olografica di base, fronte e retro.</p>
+  </header>
+
+  <p class="notice" id="notice" role="status" hidden></p>
+
+  <section class="draw" aria-labelledby="pesca-title">
+    <div class="draw-wrap">
+      <h2 id="pesca-title">Pesca dal mazzo</h2>
+      <p class="sub">Una carta a sorpresa dal tuo mazzo, da rileggere oggi.</p>
+      <div class="draw-stage" id="draw-stage"></div>
+      <button type="button" class="btn btn-primary draw-btn" id="draw-btn">Pesca una carta</button>
+      <p class="draw-caption" id="draw-caption" hidden></p>
+    </div>
+  </section>
+
+  <section id="mazzo" aria-labelledby="mazzo-title">
+    <div class="mazzo-head">
+      <div>
+        <h2 id="mazzo-title">Il mazzo</h2>
+        <p class="sub" id="mazzo-count"></p>
+      </div>
+      <div class="search-box">
+        <label class="field-label" for="cerca">Cerca per autore, libro o emozione</label>
+        <input class="input" id="cerca" type="search" placeholder="Es. Kafka, amore, rosa…" autocomplete="off" />
+      </div>
+    </div>
+    <div class="chips" id="emotion-chips" role="group" aria-label="Filtra per emozione o tema"></div>
+    <div id="grid-wrap"></div>
+  </section>
+
+  <section id="aggiungi" aria-labelledby="aggiungi-title">
+    <div class="add-wrap">
+      <h2 id="aggiungi-title">Aggiungi una citazione</h2>
+      <p class="sub">Dieci secondi: la frase, il libro, e perché ti ha colpito. Il resto può aspettare.</p>
+      <button type="button" class="add-open" id="open-add">
+        <span class="serif">+ Una nuova carta per il mazzo</span>
+        <span class="sub2">Citazione, libro, annotazione, palette o illustrazione tua: la vedi nascere in anteprima.</span>
+      </button>
+      <form class="card-form" id="add-form" hidden novalidate>
+        <div class="form-fields">
+          <div>
+            <label class="field-label" for="add-quote">Citazione *</label>
+            <textarea class="input serif" id="add-quote" rows="3" placeholder="La frase esatta, come sta sulla pagina…" style="font-size:1.125rem"></textarea>
+          </div>
+          <div class="form-2col">
+            <div>
+              <label class="field-label" for="add-book">Libro *</label>
+              <input class="input" id="add-book" placeholder="Es. Il deserto dei Tartari" />
+            </div>
+            <div>
+              <label class="field-label" for="add-author">Autore *</label>
+              <input class="input" id="add-author" placeholder="Es. Dino Buzzati" />
+            </div>
+            <div>
+              <label class="field-label" for="add-page">Pagina</label>
+              <input class="input" id="add-page" placeholder="Es. 104" />
+            </div>
+            <div>
+              <label class="field-label" for="add-date">Data</label>
+              <input class="input" id="add-date" type="date" />
+            </div>
+            <div class="span2">
+              <label class="field-label" for="add-emotion">Emozione o tema</label>
+              <input class="input" id="add-emotion" placeholder="Es. Nostalgia" list="emozioni-suggerite" />
+              <datalist id="emozioni-suggerite"></datalist>
+            </div>
+          </div>
+          <div>
+            <label class="field-label" for="add-annotation">La tua annotazione</label>
+            <textarea class="input serif" id="add-annotation" rows="3" placeholder="Perché questa frase ti ha colpito? Dove eri, che momento era?"></textarea>
+            <p class="hint">È la parte che rende la carta tua: finisce sul retro, nell'ex-libris.</p>
+          </div>
+          <fieldset>
+            <legend class="field-label">Palette del libro</legend>
+            <div class="palette-row" data-palette-picker="add"></div>
+          </fieldset>
+          <fieldset>
+            <legend class="field-label">Oppure un'illustrazione tua</legend>
+            <p class="image-help">Copia il prompt (in inglese, costruito da citazione e libro), incollalo in un generatore di immagini e carica qui il risultato: diventa lo sfondo del fronte, al posto della palette.</p>
+            <div class="image-row">
+              <button type="button" class="btn btn-outline" data-copy-prompt="add" style="padding:.625rem 1rem;font-size:.875rem">Copia prompt immagine</button>
+              <label class="file-label" for="add-image-file" data-file-label="add">Carica immagine</label>
+              <input class="sr-only" id="add-image-file" type="file" accept="image/*" aria-label="Carica immagine della carta" data-image-file="add" />
+              <button type="button" class="btn-remove-img" data-remove-image="add" hidden>Rimuovi immagine</button>
+            </div>
+            <p class="image-msg" data-image-msg="add" role="status" hidden></p>
+            <textarea class="input" data-prompt-fallback="add" rows="5" readonly hidden aria-label="Prompt immagine da copiare manualmente" style="font-size:.875rem"></textarea>
+          </fieldset>
+          <div>
+            <label class="field-label" for="add-motif">Motivo inciso</label>
+            <select class="input" id="add-motif"></select>
+          </div>
+          <p class="form-error" id="add-error" role="alert" hidden></p>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary" style="padding:.75rem 1.5rem">Aggiungi al mazzo</button>
+            <button type="button" class="btn btn-ghost" id="add-cancel" style="padding:.75rem 1.25rem">Annulla</button>
+          </div>
+        </div>
+        <div>
+          <p class="preview-label">Anteprima · girala per vedere il retro</p>
+          <div id="add-preview"></div>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <footer>
+    <div class="rule"></div>
+    <p class="motto">«Davanti c'è il libro, dietro ci sei tu.»</p>
+    <p>Le annotazioni segnate come esempio sono segnaposto: sostituiscile con i tuoi ricordi, carta dopo carta.</p>
+    <p>In questa versione HTML le carte sono salvate nel browser di chi la apre (localStorage), non su un server: ogni visitatore ha il proprio mazzo, e cancellando i dati del browser il mazzo torna alle carte iniziali.</p>
+    <button type="button" class="btn btn-outline" id="download-html-footer">Scarica il file HTML per GitHub</button>
+  </footer>
+</main>
+
+<div class="overlay" id="edit-overlay" hidden>
+  <form class="dialog wide" id="edit-form" role="dialog" aria-modal="true" aria-labelledby="edit-title" novalidate>
+    <h2 id="edit-title">Modifica carta</h2>
+    <p class="quote-line" id="edit-quote-line"></p>
+    <div class="dialog-preview" id="edit-preview"></div>
+    <p class="dialog-preview-caption">Anteprima · girala per vedere il retro</p>
+    <div class="form-fields">
+      <div>
+        <label class="field-label" for="edit-quote">Citazione *</label>
+        <textarea class="input serif" id="edit-quote" rows="3"></textarea>
+      </div>
+      <div class="form-2col">
+        <div>
+          <label class="field-label" for="edit-book">Libro *</label>
+          <input class="input" id="edit-book" />
+        </div>
+        <div>
+          <label class="field-label" for="edit-author">Autore *</label>
+          <input class="input" id="edit-author" />
+        </div>
+        <div>
+          <label class="field-label" for="edit-page">Pagina</label>
+          <input class="input" id="edit-page" placeholder="Es. 104" />
+        </div>
+        <div>
+          <label class="field-label" for="edit-date">Data</label>
+          <input class="input" id="edit-date" type="date" />
+        </div>
+        <div class="span2">
+          <label class="field-label" for="edit-emotion">Emozione o tema</label>
+          <input class="input" id="edit-emotion" list="emozioni-suggerite" />
+        </div>
+      </div>
+      <div>
+        <label class="field-label" for="edit-annotation">La tua annotazione</label>
+        <textarea class="input serif" id="edit-annotation" rows="4" placeholder="Perché questa frase ti ha colpito?"></textarea>
+      </div>
+      <fieldset>
+        <legend class="field-label">Palette del libro</legend>
+        <div class="palette-row" data-palette-picker="edit"></div>
+      </fieldset>
+      <fieldset>
+        <legend class="field-label">Oppure un'illustrazione tua</legend>
+        <p class="image-help">Copia il prompt (in inglese, costruito da citazione e libro), incollalo in un generatore di immagini e carica qui il risultato: diventa lo sfondo del fronte, al posto della palette.</p>
+        <div class="image-row">
+          <button type="button" class="btn btn-outline" data-copy-prompt="edit" style="padding:.625rem 1rem;font-size:.875rem">Copia prompt immagine</button>
+          <label class="file-label" for="edit-image-file" data-file-label="edit">Carica immagine</label>
+          <input class="sr-only" id="edit-image-file" type="file" accept="image/*" aria-label="Carica immagine della carta" data-image-file="edit" />
+          <button type="button" class="btn-remove-img" data-remove-image="edit" hidden>Rimuovi immagine</button>
+        </div>
+        <p class="image-msg" data-image-msg="edit" role="status" hidden></p>
+        <textarea class="input" data-prompt-fallback="edit" rows="5" readonly hidden aria-label="Prompt immagine da copiare manualmente" style="font-size:.875rem"></textarea>
+      </fieldset>
+      <div>
+        <label class="field-label" for="edit-motif">Motivo inciso</label>
+        <select class="input" id="edit-motif"></select>
+      </div>
+      <p class="form-error" id="edit-error" role="alert" hidden></p>
+    </div>
+    <div class="dialog-actions">
+      <button type="button" class="btn btn-ghost" id="edit-cancel">Annulla</button>
+      <button type="submit" class="btn btn-primary" style="padding:.625rem 1.5rem">Salva la carta</button>
+    </div>
+  </form>
+</div>
+
+<div class="overlay" id="delete-overlay" hidden>
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="delete-title">
+    <h2 id="delete-title">Eliminare questa carta?</h2>
+    <p class="sub" id="delete-text"></p>
+    <div class="dialog-actions">
+      <button type="button" class="btn btn-ghost" id="delete-cancel">Tienila</button>
+      <button type="button" class="btn btn-danger" id="delete-confirm">Sì, elimina</button>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* Sorgente pulita per il pulsante "Scarica il file HTML": catturata prima
+   che lo script popoli la pagina, così il file scaricato è identico a
+   questo e pronto per GitHub Pages o l'apertura locale. */
+var PRISTINE_HTML = "<!doctype html>\n" + document.documentElement.outerHTML;
+
+var STORAGE_KEY = "citazioni-collezionabili-v1";
+var EXAMPLE_ANNOTATION = "Annotazione di esempio — sostituiscila con la tua";
+
+var PALETTES = {
+  notte:     { label: "Notte stellata", from: "#16233f", to: "#31497a", ink: "#f3ead2", accent: "#e8c476" },
+  selva:     { label: "Selva",          from: "#1d3325", to: "#3c5c42", ink: "#eef0dc", accent: "#c9d18b" },
+  pergamena: { label: "Pergamena",      from: "#f0e2c4", to: "#dfc79b", ink: "#3a2c1c", accent: "#9a6b2f" },
+  deserto:   { label: "Deserto",        from: "#b97a3e", to: "#dfa968", ink: "#33200f", accent: "#fff1d6" },
+  mare:      { label: "Mare",           from: "#17424f", to: "#2f7280", ink: "#e8f2ec", accent: "#a8d8c8" },
+  ghiaccio:  { label: "Ghiaccio",       from: "#d3e2ea", to: "#a4bfd2", ink: "#1d3442", accent: "#4a7a96" },
+  brughiera: { label: "Brughiera",      from: "#3d3049", to: "#634e73", ink: "#f0e8f2", accent: "#d3aede" },
+  bordeaux:  { label: "Bordeaux",       from: "#571f28", to: "#84363f", ink: "#f6e8dd", accent: "#e8b98a" }
+};
+
+var MOTIFS = {
+  rosa: "Rosa", selva: "Selva", colle: "Colle e luna", clessidra: "Clessidra",
+  colonna: "Colonna", ghiaccio: "Ghiaccio", vento: "Vento", lettera: "Lettera",
+  finestra: "Finestra", stelle: "Stelle", onde: "Onde", luna: "Luna"
+};
+
+var EMOTIONS = ["Amore","Nostalgia","Coraggio","Tempo","Libertà","Malinconia",
+  "Meraviglia","Serenità","Passione","Ironia","Smarrimento","Speranza"];
+
+function seedCards() {
+  return [
+    { id: 1, quote: "È il tempo che impieghi per la tua rosa, a renderla così preziosa.",
+      book: "Il Piccolo Principe", author: "Antoine de Saint-Exupéry", emotion: "Amore",
+      palette: "notte", motif: "rosa", page: "104", notedOn: "2026-09-12",
+      annotation: "Questa frase mi ricorda l'estate del 2023. Un momento unico.",
+      annotationIsExample: false, image: null },
+    { id: 2, quote: "Nel mezzo del cammin di nostra vita mi ritrovai per una selva oscura, ché la diritta via era smarrita.",
+      book: "Inferno", author: "Dante Alighieri", emotion: "Smarrimento",
+      palette: "selva", motif: "selva", page: "Canto I", notedOn: "2026-12-31",
+      annotation: "", annotationIsExample: false, image: null },
+    { id: 3, quote: "Sempre caro mi fu quest'ermo colle, e questa siepe, che da tanta parte dell'ultimo orizzonte il guardo esclude.",
+      book: "L'infinito", author: "Giacomo Leopardi", emotion: "Meraviglia",
+      palette: "pergamena", motif: "colle", page: "vv. 1–3", notedOn: "2026-12-31",
+      annotation: "", annotationIsExample: false, image: null },
+    { id: 4, quote: "Non è vero che abbiamo poco tempo: la verità è che ne perdiamo molto.",
+      book: "La brevità della vita", author: "Seneca", emotion: "Tempo",
+      palette: "deserto", motif: "clessidra", page: "", notedOn: "",
+      annotation: EXAMPLE_ANNOTATION, annotationIsExample: true, image: null },
+    { id: 5, quote: "La felicità della tua vita dipende dalla qualità dei tuoi pensieri.",
+      book: "Pensieri", author: "Marco Aurelio", emotion: "Serenità",
+      palette: "mare", motif: "colonna", page: "", notedOn: "",
+      annotation: EXAMPLE_ANNOTATION, annotationIsExample: true, image: null },
+    { id: 6, quote: "Un libro deve essere l'ascia per il mare ghiacciato che è dentro di noi.",
+      book: "Lettera a Oskar Pollak", author: "Franz Kafka", emotion: "Coraggio",
+      palette: "ghiaccio", motif: "ghiaccio", page: "", notedOn: "2026-12-31",
+      annotation: "Davvero una bella frase", annotationIsExample: false, image: null },
+    { id: 7, quote: "Di qualunque cosa siano fatte le nostre anime, la mia e la sua sono uguali.",
+      book: "Cime tempestose", author: "Emily Brontë", emotion: "Passione",
+      palette: "brughiera", motif: "vento", page: "", notedOn: "",
+      annotation: EXAMPLE_ANNOTATION, annotationIsExample: true, image: null },
+    { id: 8, quote: "È una verità universalmente riconosciuta che uno scapolo in possesso di un ingente patrimonio debba essere in cerca di moglie.",
+      book: "Orgoglio e pregiudizio", author: "Jane Austen", emotion: "Ironia",
+      palette: "bordeaux", motif: "lettera", page: "", notedOn: "",
+      annotation: EXAMPLE_ANNOTATION, annotationIsExample: true, image: null },
+    { id: 9, quote: "Una donna deve avere denaro e una stanza tutta per sé, se vuole scrivere romanzi.",
+      book: "Una stanza tutta per sé", author: "Virginia Woolf", emotion: "Libertà",
+      palette: "notte", motif: "finestra", page: "", notedOn: "",
+      annotation: EXAMPLE_ANNOTATION, annotationIsExample: true, image: null }
+  ];
+}
+
+/* ---------- Stato e persistenza (localStorage) ---------- */
+var cards = [];
+var nextId = 10;
+var storageWarningShown = false;
+
+function loadState() {
+  try {
+    var raw = window.localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      var parsed = JSON.parse(raw);
+      if (parsed && Array.isArray(parsed.cards)) {
+        cards = parsed.cards;
+        nextId = typeof parsed.nextId === "number" && parsed.nextId > 0
+          ? parsed.nextId
+          : cards.reduce(function (m, c) { return Math.max(m, c.id || 0); }, 0) + 1;
+        return;
+      }
+    }
+  } catch (e) { /* storage non disponibile: si parte dal seme */ }
+  cards = seedCards();
+  nextId = 10;
+  saveState(true);
+}
+
+function saveState(silent) {
+  try {
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ cards: cards, nextId: nextId }));
+    return true;
+  } catch (e) {
+    if (!silent && !storageWarningShown) {
+      storageWarningShown = true;
+      showNotice("Non sono riuscito a salvare nel browser (spazio esaurito o storage bloccato): le modifiche restano visibili finché la pagina è aperta, ma potrebbero non sopravvivere alla chiusura. Prova a rimuovere qualche immagine caricata.");
+    }
+    return false;
+  }
+}
+
+var search = "";
+var emotionFilter = "Tutte";
+var flippedIds = {};
+var drawnId = null;
+var drawnFlipped = false;
+var editingId = null;
+var deletingId = null;
+
+/* Stato dei due form (aggiunta / modifica) */
+var formState = {
+  add:  { palette: "notte", image: null },
+  edit: { palette: "notte", image: undefined } /* undefined = tieni quella attuale, null = rimuovi, stringa = nuova */
+};
+
+/* ---------- Utilità ---------- */
+function $(id) { return document.getElementById(id); }
+function esc(s) {
+  return String(s == null ? "" : s)
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+function hasOwnAnnotation(card) {
+  return (card.annotation || "").trim() !== "" && !card.annotationIsExample;
+}
+function formatDate(iso) {
+  if (!iso) return "—";
+  var d = new Date(iso + "T00:00:00");
+  if (isNaN(d.getTime())) return iso;
+  return new Intl.DateTimeFormat("it-IT", { day: "numeric", month: "long", year: "numeric" }).format(d);
+}
+function todayIso() {
+  var now = new Date();
+  var mm = String(now.getMonth() + 1).padStart(2, "0");
+  var dd = String(now.getDate()).padStart(2, "0");
+  return now.getFullYear() + "-" + mm + "-" + dd;
+}
+function showNotice(text) {
+  var el = $("notice");
+  el.textContent = text;
+  el.hidden = !text;
+}
+
+/** Prompt in inglese, pronto da incollare in un generatore di immagini:
+    solo il prompt finale, con l'aspect ratio reale delle carte (5:7). */
+function buildImagePrompt(fields) {
+  var emotion = fields.emotion.trim()
+    ? " The emotional register is " + fields.emotion.trim().toLowerCase() + "."
+    : "";
+  return "Vertical collectible-card illustration, aspect ratio 5:7, inspired by the book \"" +
+    fields.book.trim() + "\" by " + (fields.author.trim() || "its author") +
+    " and by this quote: \"" + fields.quote.trim() + "\"." + emotion +
+    " Translate the deep meaning of the quote and the specific imagery of the book into one memorable visual scene or metaphor," +
+    " specific to this story and this line; avoid generic clichés such as open books, feathers or hourglasses." +
+    " Contemporary editorial illustration in gouache and risograph, tactile grainy texture, vivid yet harmonious colour contrasts," +
+    " a centred composition that stays clear and readable even at small size, with breathing room around the edges." +
+    " Absolutely no text in the image: no words, no letters, no initials, no watermark.";
+}
+
+/** Copia sincrona classica: va chiamata direttamente nel gestore del
+    click, senza await prima, per non perdere il gesto dell'utente. */
+function copyTextSync(text) {
+  var previouslyFocused = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+  var textarea = document.createElement("textarea");
+  textarea.value = text;
+  textarea.setAttribute("readonly", "");
+  textarea.style.position = "fixed";
+  textarea.style.top = "0";
+  textarea.style.left = "0";
+  textarea.style.width = "2em";
+  textarea.style.height = "2em";
+  textarea.style.padding = "0";
+  textarea.style.border = "none";
+  textarea.style.outline = "none";
+  textarea.style.opacity = "0";
+  textarea.style.fontSize = "16px";
+  document.body.appendChild(textarea);
+  var copied = false;
+  try {
+    textarea.focus({ preventScroll: true });
+    textarea.select();
+    textarea.setSelectionRange(0, text.length);
+    copied = document.execCommand("copy");
+  } catch (e) {
+    copied = false;
+  }
+  textarea.remove();
+  if (previouslyFocused) previouslyFocused.focus({ preventScroll: true });
+  return copied;
+}
+
+/** Ridimensiona e comprime l'immagine scelta (max 900×1260, JPEG) così
+    resta leggera in localStorage e si vede subito in anteprima. */
+function processImageFile(file) {
+  return new Promise(function (resolve, reject) {
+    var url = URL.createObjectURL(file);
+    var img = new Image();
+    img.onload = function () {
+      try {
+        var scale = Math.min(1, 900 / img.naturalWidth, 1260 / img.naturalHeight);
+        var canvas = document.createElement("canvas");
+        canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
+        canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
+        var ctx2d = canvas.getContext("2d");
+        if (!ctx2d) throw new Error("canvas non disponibile");
+        ctx2d.fillStyle = "#fbf3df";
+        ctx2d.fillRect(0, 0, canvas.width, canvas.height);
+        ctx2d.drawImage(img, 0, 0, canvas.width, canvas.height);
+        var quality = 0.82;
+        var dataUrl = canvas.toDataURL("image/jpeg", quality);
+        while (dataUrl.length > 900000 && quality > 0.5) {
+          quality -= 0.12;
+          dataUrl = canvas.toDataURL("image/jpeg", quality);
+        }
+        URL.revokeObjectURL(url);
+        resolve(dataUrl);
+      } catch (e) {
+        URL.revokeObjectURL(url);
+        reject(e);
+      }
+    };
+    img.onerror = function () {
+      URL.revokeObjectURL(url);
+      reject(new Error("immagine non leggibile"));
+    };
+    img.src = url;
+  });
+}
+
+/* ---------- Motivi incisi SVG ---------- */
+function motifArt(motif, color) {
+  var c = 'fill="none" stroke="' + color + '" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"';
+  function star(cx, cy, r) {
+    return '<path d="M ' + cx + " " + (cy - r) + " L " + (cx + r * 0.28) + " " + (cy - r * 0.28) +
+      " L " + (cx + r) + " " + cy + " L " + (cx + r * 0.28) + " " + (cy + r * 0.28) +
+      " L " + cx + " " + (cy + r) + " L " + (cx - r * 0.28) + " " + (cy + r * 0.28) +
+      " L " + (cx - r) + " " + cy + " L " + (cx - r * 0.28) + " " + (cy - r * 0.28) +
+      ' Z" fill="' + color + '" stroke="none"/>';
+  }
+  var art;
+  switch (motif) {
+    case "rosa":
+      art = star(78, 18, 5) + star(18, 30, 4) +
+        '<circle cx="50" cy="34" r="13" ' + c + '/><circle cx="50" cy="34" r="7.5" ' + c + '/>' +
+        '<path d="M50 47 V86" ' + c + '/>' +
+        '<path d="M50 66 C38 62 32 54 33 46 C43 47 49 54 50 66 Z" ' + c + '/>' +
+        '<path d="M50 76 C62 72 68 64 67 56 C57 57 51 64 50 76 Z" ' + c + '/>' +
+        '<path d="M30 90 H70" ' + c + '/>';
+      break;
+    case "selva":
+      art = star(84, 16, 4) +
+        '<path d="M26 88 V40 M14 62 L26 34 L38 62 M17 76 L26 56 L35 76" ' + c + '/>' +
+        '<path d="M52 90 V26 M36 56 L52 18 L68 56 M41 74 L52 50 L63 74" ' + c + '/>' +
+        '<path d="M78 88 V46 M67 68 L78 42 L89 68" ' + c + '/>' +
+        '<path d="M8 92 H94" ' + c + '/>';
+      break;
+    case "colle":
+      art = '<circle cx="74" cy="24" r="10" ' + c + '/>' + star(24, 20, 4) + star(44, 34, 3) +
+        '<path d="M4 84 C26 56 44 50 62 62 C78 72 88 74 98 70" ' + c + '/>' +
+        '<path d="M4 92 C30 70 58 66 98 82" ' + c + '/>' +
+        '<path d="M30 66 V52 M24 58 L30 48 L36 58" ' + c + '/>';
+      break;
+    case "clessidra":
+      art = '<path d="M32 12 H68 M32 88 H68" ' + c + '/>' +
+        '<path d="M36 12 C36 34 50 38 50 50 C50 62 36 66 36 88 M64 12 C64 34 50 38 50 50 C50 62 64 66 64 88" ' + c + '/>' +
+        '<path d="M42 24 H58 L50 40 Z" fill="' + color + '" stroke="none" opacity="0.75"/>' +
+        '<path d="M50 54 V72" ' + c + '/>' +
+        '<path d="M40 84 L50 72 L60 84 Z" fill="' + color + '" stroke="none" opacity="0.75"/>';
+      break;
+    case "colonna":
+      art = '<path d="M28 16 H72 M32 24 H68" ' + c + '/>' +
+        '<path d="M38 24 V76 M46 24 V76 M54 24 V76 M62 24 V76" ' + c + '/>' +
+        '<path d="M32 76 H68 M26 84 H74" ' + c + '/>' + star(16, 30, 3.5) + star(85, 44, 3.5);
+      break;
+    case "ghiaccio":
+      art = '<path d="M50 10 L78 38 L64 86 L34 86 L20 38 Z" ' + c + '/>' +
+        '<path d="M20 38 H78 M50 10 L42 38 L50 86 M42 38 L64 86 M42 38 L78 38" ' + c + ' opacity="0.7"/>' +
+        star(86, 16, 4);
+      break;
+    case "vento":
+      art = '<path d="M10 34 C34 24 58 26 72 34 C84 41 80 54 68 52 C58 50 58 38 68 36" ' + c + '/>' +
+        '<path d="M6 56 C30 46 56 48 78 56" ' + c + '/>' +
+        '<path d="M16 76 C38 68 60 69 76 76 C86 81 82 90 74 88" ' + c + '/>' + star(88, 22, 4);
+      break;
+    case "lettera":
+      art = '<rect x="14" y="26" width="72" height="50" rx="4" ' + c + '/>' +
+        '<path d="M16 30 L50 56 L84 30" ' + c + '/>' +
+        '<circle cx="50" cy="66" r="8" ' + c + '/>' +
+        '<path d="M46 66 h8 M50 62 v8" ' + c + '/>';
+      break;
+    case "finestra":
+      art = '<path d="M30 90 V34 C30 20 40 12 50 12 C60 12 70 20 70 34 V90" ' + c + '/>' +
+        '<path d="M50 12 V90 M30 52 H70" ' + c + '/>' +
+        '<path d="M62 26 a7 7 0 1 0 4 12 a9 9 0 1 1 -4 -12" fill="' + color + '" stroke="none" opacity="0.85"/>' +
+        star(40, 32, 3.5) + '<path d="M22 90 H78" ' + c + '/>';
+      break;
+    case "onde":
+      art = '<path d="M4 36 C16 26 28 46 40 36 C52 26 64 46 76 36 C84 30 92 32 98 36" ' + c + '/>' +
+        '<path d="M4 56 C16 46 28 66 40 56 C52 46 64 66 76 56 C84 50 92 52 98 56" ' + c + '/>' +
+        '<path d="M4 76 C16 66 28 86 40 76 C52 66 64 86 76 76 C84 70 92 72 98 76" ' + c + '/>' +
+        '<circle cx="78" cy="18" r="7" ' + c + '/>';
+      break;
+    case "luna":
+      art = '<path d="M64 14 a34 34 0 1 0 22 52 a27 27 0 1 1 -22 -52" ' + c + '/>' +
+        star(76, 26, 5) + star(88, 52, 3.5) + star(62, 78, 3);
+      break;
+    default:
+      art = star(26, 28, 6) + star(70, 20, 4.5) + star(84, 48, 3.5) + star(38, 62, 3.5) +
+        '<circle cx="54" cy="52" r="13" ' + c + '/>' +
+        '<ellipse cx="54" cy="52" rx="26" ry="7" transform="rotate(-16 54 52)" ' + c + '/>';
+  }
+  return '<svg viewBox="0 0 100 100" aria-hidden="true" focusable="false">' + art + "</svg>";
+}
+
+function monogram(size) {
+  return '<div class="monogram monogram-' + size + '" aria-hidden="true">M</div>';
+}
+
+/* ---------- Carta ---------- */
+function cardHTML(card, opts) {
+  opts = opts || {};
+  var large = !!opts.large;
+  var preview = !!opts.preview;
+  var flipped = !!opts.flipped;
+  var palette = PALETTES[card.palette] || PALETTES.notte;
+  var hasImage = !!card.image;
+  var ink = hasImage ? "#fff8ea" : palette.ink;
+  var accent = hasImage ? "#f0d48a" : palette.accent;
+  var quoteCls = "quote" + (large ? " large" : card.quote.length > 110 ? " long" : "");
+  var label = "Carta " + card.id + ": " + card.book + " di " + card.author + ". " +
+    (flipped ? "Retro con la tua annotazione. Attiva per tornare al fronte."
+             : "Attiva per girarla e leggere il retro.");
+
+  var annotationHTML;
+  if ((card.annotation || "").trim()) {
+    annotationHTML = '<p class="annotation' + (card.annotationIsExample ? " example" : "") + '">«' +
+      esc(card.annotation) + "»</p>";
+  } else {
+    annotationHTML = '<p class="annotation empty">Nessuna annotazione, per ora. Perché questa frase ti ha colpito?</p>';
+  }
+
+  var backActions = preview ? "" :
+    '<div class="back-actions">' +
+      '<button type="button" class="btn-edit" data-action="edit" data-id="' + card.id + '" tabindex="' + (flipped ? 0 : -1) +
+        '" aria-label="Modifica l\'annotazione di ' + esc(card.book) + '">Modifica</button>' +
+      '<button type="button" class="btn-delete" data-action="delete" data-id="' + card.id + '" tabindex="' + (flipped ? 0 : -1) +
+        '" aria-label="Elimina la carta ' + esc(card.book) + '">Elimina</button>' +
+    "</div>";
+
+  return '<div class="card-scene" role="button" tabindex="0" aria-pressed="' + flipped + '"' +
+    ' aria-label="' + esc(label) + '" data-card-id="' + card.id + '" data-context="' + (opts.context || "grid") + '">' +
+    '<div class="card-tilt"><div class="card-inner' + (flipped ? " is-flipped" : "") + '">' +
+
+    /* FRONTE */
+    '<div class="card-face" aria-hidden="' + flipped + '" style="background:linear-gradient(165deg,' +
+      palette.from + "," + palette.to + ");color:" + ink + '">' +
+      (hasImage
+        ? '<img class="face-img" src="' + card.image + '" alt="" /><div class="face-veil" aria-hidden="true"></div>'
+        : "") +
+      '<div class="frame-inset" style="border-color:' + accent + ';opacity:.6"></div>' +
+      '<div class="face-content">' +
+        '<div class="card-number" style="color:' + accent + '">№ ' + String(card.id).padStart(3, "0") + "</div>" +
+        '<div class="motif' + (large ? " large" : "") + '" aria-hidden="true">' +
+          (hasImage ? "" : motifArt(card.motif, accent)) + "</div>" +
+        '<blockquote class="' + quoteCls + '">«' + esc(card.quote) + "»</blockquote>" +
+        '<div class="face-foot">' +
+          '<div class="rule" style="background:' + accent + '"></div>' +
+          '<p class="book-title' + (large ? " large" : "") + '">' + esc(card.book) + "</p>" +
+          '<p class="book-author">' + esc(card.author) + "</p>" +
+          (card.emotion
+            ? '<p class="book-emotion" style="color:' + accent + '">' + esc(card.emotion) + "</p>"
+            : "") +
+        "</div>" +
+      "</div>" +
+      '<div class="card-holo" data-holo-front style="opacity:.62" aria-hidden="true"></div>' +
+    "</div>" +
+
+    /* RETRO: ex-libris personale */
+    '<div class="card-face card-face-back card-paper" aria-hidden="' + (!flipped) + '">' +
+      '<div class="frame-inset"></div>' +
+      '<div class="back-content">' +
+        '<p class="exlibris-label">Ex libris</p>' +
+        '<div class="back-mono">' + monogram(large ? "lg" : "md") + "</div>" +
+        '<p class="back-name">Marco</p>' +
+        '<div class="back-rule"></div>' +
+        '<div class="annotation-wrap">' + annotationHTML + "</div>" +
+        '<dl class="back-meta">' +
+          "<div><dt>Pagina</dt><dd>" + esc(card.page || "—") + "</dd></div>" +
+          "<div><dt>Data</dt><dd>" + esc(card.notedOn ? formatDate(card.notedOn) : "—") + "</dd></div>" +
+        "</dl>" +
+        backActions +
+      "</div>" +
+      '<div class="card-holo" data-holo-back style="opacity:.44" aria-hidden="true"></div>' +
+    "</div>" +
+
+    "</div></div></div>";
+}
+
+function setCardFlipped(scene, flipped) {
+  var inner = scene.querySelector(".card-inner");
+  if (inner) inner.classList.toggle("is-flipped", flipped);
+  scene.setAttribute("aria-pressed", String(flipped));
+  var faces = scene.querySelectorAll(".card-face");
+  if (faces[0]) faces[0].setAttribute("aria-hidden", String(flipped));
+  if (faces[1]) faces[1].setAttribute("aria-hidden", String(!flipped));
+  scene.querySelectorAll("[data-action]").forEach(function (btn) {
+    btn.tabIndex = flipped ? 0 : -1;
+  });
+  var id = Number(scene.getAttribute("data-card-id"));
+  var card = cards.find(function (c) { return c.id === id; });
+  if (card) {
+    scene.setAttribute("aria-label",
+      "Carta " + card.id + ": " + card.book + " di " + card.author + ". " +
+      (flipped ? "Retro con la tua annotazione. Attiva per tornare al fronte."
+               : "Attiva per girarla e leggere il retro."));
+  }
+}
+
+/* ---------- Rendering ---------- */
+function renderStats() {
+  $("stat-total").textContent = cards.length;
+  $("stat-books").textContent = new Set(cards.map(function (c) {
+    return (c.book || "").trim().toLowerCase();
+  })).size;
+  $("stat-annotated").textContent = cards.filter(hasOwnAnnotation).length;
+}
+
+function renderChips() {
+  var emotions = ["Tutte"].concat(
+    Array.from(new Set(cards.map(function (c) { return c.emotion; }).filter(Boolean))).sort()
+  );
+  if (emotions.indexOf(emotionFilter) === -1) emotionFilter = "Tutte";
+  $("emotion-chips").innerHTML = emotions.map(function (emotion) {
+    return '<button type="button" class="chip" data-emotion="' + esc(emotion) +
+      '" aria-pressed="' + (emotionFilter === emotion) + '">' + esc(emotion) + "</button>";
+  }).join("");
+}
+
+function filteredCards() {
+  var q = search.trim().toLowerCase();
+  return cards.filter(function (card) {
+    if (emotionFilter !== "Tutte" && card.emotion !== emotionFilter) return false;
+    if (!q) return true;
+    return [card.quote, card.book, card.author, card.emotion, card.annotation]
+      .join(" ").toLowerCase().indexOf(q) !== -1;
+  });
+}
+
+function renderGrid() {
+  var filtered = filteredCards();
+  $("mazzo-count").textContent =
+    filtered.length + " di " + cards.length + (cards.length === 1 ? " carta" : " carte") +
+    " · tocca una carta per girarla; il riflesso olografico si intensifica con il dito o il mouse.";
+  var wrap = $("grid-wrap");
+  if (filtered.length === 0) {
+    wrap.innerHTML =
+      '<div class="empty-box"><p class="serif">Nessuna carta qui</p><p>' +
+      (cards.length === 0
+        ? "Il mazzo è vuoto: aggiungi la prima citazione che ti ha colpito."
+        : "Nessuna carta corrisponde alla ricerca o al filtro scelto.") +
+      "</p>" +
+      (cards.length > 0
+        ? '<button type="button" class="btn btn-outline" id="reset-filters">Mostra tutte le carte</button>'
+        : '<button type="button" class="btn btn-primary" id="empty-add">+ Nuova citazione</button>') +
+      "</div>";
+    var reset = $("reset-filters");
+    if (reset) reset.addEventListener("click", function () {
+      search = ""; emotionFilter = "Tutte"; $("cerca").value = "";
+      renderChips(); renderGrid();
+    });
+    var emptyAdd = $("empty-add");
+    if (emptyAdd) emptyAdd.addEventListener("click", openAdd);
+    return;
+  }
+  wrap.innerHTML = '<ul class="grid">' + filtered.map(function (card) {
+    return "<li>" + cardHTML(card, { flipped: !!flippedIds[card.id], context: "grid" }) + "</li>";
+  }).join("") + "</ul>";
+}
+
+function renderDrawn() {
+  var stage = $("draw-stage");
+  var caption = $("draw-caption");
+  var btn = $("draw-btn");
+  var drawn = cards.find(function (c) { return c.id === drawnId; }) || null;
+  btn.disabled = cards.length === 0;
+  btn.textContent = drawn ? "Pesca un'altra carta" : "Pesca una carta";
+  if (!drawn) {
+    drawnId = null;
+    stage.innerHTML =
+      '<div class="card-paper deck-stack deck-covered" aria-label="Mazzo coperto, nessuna carta ancora pescata">' +
+        '<div class="frame-inset"></div>' +
+        '<p class="exlibris-label">Ex libris</p>' +
+        '<div style="padding:1rem 0">' + monogram("lg") + "</div>" +
+        '<p class="deck-name" style="font-size:1.5rem">Marco</p>' +
+        '<p class="deck-count">' + cards.length + (cards.length === 1 ? " carta" : " carte") +
+          " nel mazzo, coperte.</p>" +
+        '<div class="card-holo" style="opacity:.44" aria-hidden="true"></div>' +
+      "</div>";
+    caption.hidden = true;
+    return;
+  }
+  stage.innerHTML = cardHTML(drawn, { large: true, flipped: drawnFlipped, context: "drawn" });
+  caption.hidden = false;
+  caption.textContent = "Hai pescato «" + drawn.book + "». Toccala per girarla di nuovo.";
+}
+
+function renderAll() {
+  renderStats();
+  renderChips();
+  renderGrid();
+  renderDrawn();
+}
+
+function drawCard() {
+  if (cards.length === 0) return;
+  var pool = cards.length > 1 ? cards.filter(function (c) { return c.id !== drawnId; }) : cards;
+  var pick = pool[Math.floor(Math.random() * pool.length)] || cards[0];
+  drawnId = pick.id;
+  /* Parte coperta (retro ex-libris) e si gira sul fronte: la rivelazione. */
+  drawnFlipped = true;
+  renderDrawn();
+  showNotice("");
+  window.setTimeout(function () {
+    drawnFlipped = false;
+    var scene = $("draw-stage").querySelector(".card-scene");
+    if (scene) setCardFlipped(scene, false);
+  }, 420);
+}
+
+/* ---------- Form: anteprime e controlli immagine ---------- */
+function fieldValue(scope, name) {
+  return $(scope + "-" + name).value;
+}
+
+function draftCard(scope) {
+  var state = formState[scope];
+  var image;
+  if (scope === "add") {
+    image = state.image;
+  } else {
+    var original = cards.find(function (c) { return c.id === editingId; });
+    image = state.image === undefined ? (original ? original.image : null) : state.image;
+  }
+  return {
+    id: scope === "add" ? nextId : editingId,
+    quote: fieldValue(scope, "quote").trim() || "La frase che ti ha fermato mentre leggevi…",
+    book: fieldValue(scope, "book").trim() || "Titolo del libro",
+    author: fieldValue(scope, "author").trim() || "Autore",
+    page: fieldValue(scope, "page").trim(),
+    notedOn: fieldValue(scope, "date"),
+    annotation: fieldValue(scope, "annotation").trim(),
+    annotationIsExample: false,
+    emotion: fieldValue(scope, "emotion").trim(),
+    palette: state.palette,
+    motif: fieldValue(scope, "motif"),
+    image: image
+  };
+}
+
+function renderPreview(scope) {
+  var container = $(scope + "-preview");
+  var wasFlipped = false;
+  var existing = container.querySelector(".card-inner");
+  if (existing) wasFlipped = existing.classList.contains("is-flipped");
+  container.innerHTML = cardHTML(draftCard(scope), {
+    preview: true, flipped: wasFlipped, context: "preview-" + scope
+  });
+  updateImageControls(scope);
+}
+
+function scopeHasImage(scope) {
+  return !!draftCard(scope).image;
+}
+
+function updateImageControls(scope) {
+  var has = scopeHasImage(scope);
+  var label = document.querySelector('[data-file-label="' + scope + '"]');
+  if (label) label.textContent = has ? "Sostituisci immagine" : "Carica immagine";
+  var removeBtn = document.querySelector('[data-remove-image="' + scope + '"]');
+  if (removeBtn) removeBtn.hidden = !has;
+  var fileInput = document.querySelector('[data-image-file="' + scope + '"]');
+  if (fileInput) fileInput.setAttribute("aria-label",
+    has ? "Sostituisci immagine della carta" : "Carica immagine della carta");
+}
+
+function setImageMessage(scope, text) {
+  var el = document.querySelector('[data-image-msg="' + scope + '"]');
+  el.textContent = text;
+  el.hidden = !text;
+}
+
+function renderPalettePicker(scope) {
+  var wrap = document.querySelector('[data-palette-picker="' + scope + '"]');
+  wrap.innerHTML = Object.keys(PALETTES).map(function (key) {
+    var p = PALETTES[key];
+    return '<button type="button" class="palette-btn" data-palette="' + key + '" data-scope="' + scope +
+      '" aria-pressed="' + (formState[scope].palette === key) + '" aria-label="Palette ' + esc(p.label) + '">' +
+      '<span class="swatch" aria-hidden="true" style="background:linear-gradient(140deg,' + p.from + "," + p.to + ')"></span>' +
+      esc(p.label) + "</button>";
+  }).join("");
+}
+
+function copyPrompt(scope) {
+  var quote = fieldValue(scope, "quote");
+  var book = fieldValue(scope, "book");
+  var fallback = document.querySelector('[data-prompt-fallback="' + scope + '"]');
+  if (!quote.trim() || !book.trim()) {
+    fallback.hidden = true;
+    setImageMessage(scope, "Prima scrivi la citazione e il libro: il prompt si costruisce da loro.");
+    return;
+  }
+  var prompt = buildImagePrompt({
+    quote: quote, book: book,
+    author: fieldValue(scope, "author"),
+    emotion: fieldValue(scope, "emotion")
+  });
+  /* Prima la copia sincrona classica nel gestore del click, poi l'API
+     moderna come seconda possibilità, infine il prompt selezionato. */
+  if (copyTextSync(prompt)) {
+    fallback.hidden = true;
+    setImageMessage(scope, "Prompt copiato: incollalo nel tuo generatore di immagini.");
+    return;
+  }
+  function showFallback() {
+    fallback.value = prompt;
+    fallback.hidden = false;
+    setImageMessage(scope, "Il prompt è selezionato qui sotto: tocca «Copia» (o Ctrl+C) per copiarlo.");
+    requestAnimationFrame(function () {
+      fallback.focus({ preventScroll: true });
+      fallback.select();
+      try { fallback.setSelectionRange(0, prompt.length); } catch (e) {}
+    });
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(prompt).then(function () {
+      fallback.hidden = true;
+      setImageMessage(scope, "Prompt copiato: incollalo nel tuo generatore di immagini.");
+    }, showFallback);
+  } else {
+    showFallback();
+  }
+}
+
+function handleImageFile(scope, file) {
+  if (!file) return;
+  if (file.type.indexOf("image/") !== 0) {
+    setImageMessage(scope, "Quel file non è un'immagine: scegli un PNG, un JPEG o un WebP.");
+    return;
+  }
+  var label = document.querySelector('[data-file-label="' + scope + '"]');
+  if (label) label.textContent = "Carico…";
+  processImageFile(file).then(function (dataUrl) {
+    formState[scope].image = dataUrl;
+    renderPreview(scope);
+    setImageMessage(scope, "Immagine caricata: la vedi in anteprima sulla carta.");
+  }).catch(function () {
+    updateImageControls(scope);
+    setImageMessage(scope, "Non sono riuscito a leggere quell'immagine: prova con un PNG o un JPEG.");
+  });
+}
+
+/* ---------- Aggiunta ---------- */
+function openAdd() {
+  $("add-form").hidden = false;
+  $("open-add").hidden = true;
+  renderPreview("add");
+  window.setTimeout(function () {
+    $("aggiungi").scrollIntoView({ behavior: "smooth", block: "start" });
+  }, 60);
+}
+function closeAdd() {
+  $("add-form").hidden = true;
+  $("open-add").hidden = false;
+}
+function resetAddForm() {
+  ["quote", "book", "author", "page", "emotion", "annotation"].forEach(function (name) {
+    $("add-" + name).value = "";
+  });
+  $("add-date").value = todayIso();
+  $("add-motif").value = "stelle";
+  formState.add.palette = "notte";
+  formState.add.image = null;
+  $("add-error").hidden = true;
+  setImageMessage("add", "");
+  document.querySelector('[data-prompt-fallback="add"]').hidden = true;
+  renderPalettePicker("add");
+}
+
+function submitAdd(event) {
+  event.preventDefault();
+  var quote = fieldValue("add", "quote").trim();
+  var book = fieldValue("add", "book").trim();
+  var author = fieldValue("add", "author").trim();
+  var error = $("add-error");
+  function fail(msg) { error.textContent = msg; error.hidden = false; }
+  if (!quote) return fail("Scrivi la citazione: è il cuore della carta.");
+  if (!book) return fail("Scrivi il titolo del libro.");
+  if (!author) return fail("Scrivi l'autore.");
+  error.hidden = true;
+  var card = {
+    id: nextId++,
+    quote: quote, book: book, author: author,
+    page: fieldValue("add", "page").trim(),
+    notedOn: fieldValue("add", "date"),
+    annotation: fieldValue("add", "annotation").trim(),
+    annotationIsExample: false,
+    emotion: fieldValue("add", "emotion").trim(),
+    palette: formState.add.palette,
+    motif: fieldValue("add", "motif"),
+    image: formState.add.image
+  };
+  cards.push(card);
+  saveState(false);
+  closeAdd();
+  resetAddForm();
+  search = ""; emotionFilter = "Tutte"; $("cerca").value = "";
+  renderAll();
+  showNotice("Carta «" + card.book + "» aggiunta al mazzo. Girala per vedere il tuo ex-libris.");
+  $("mazzo").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+/* ---------- Modifica ---------- */
+function openEdit(card) {
+  editingId = card.id;
+  $("edit-title").textContent = "Il retro di «" + card.book + "»";
+  $("edit-quote-line").textContent = "«" + card.quote + "»";
+  $("edit-quote").value = card.quote;
+  $("edit-book").value = card.book;
+  $("edit-author").value = card.author;
+  $("edit-page").value = card.page || "";
+  $("edit-date").value = card.notedOn || todayIso();
+  $("edit-emotion").value = card.emotion || "";
+  $("edit-annotation").value = card.annotationIsExample ? "" : (card.annotation || "");
+  $("edit-annotation").placeholder = card.annotationIsExample
+    ? "Sostituisci l'esempio: perché questa frase ti ha colpito?"
+    : "Perché questa frase ti ha colpito?";
+  $("edit-motif").value = MOTIFS[card.motif] ? card.motif : "stelle";
+  formState.edit.palette = PALETTES[card.palette] ? card.palette : "notte";
+  formState.edit.image = undefined;
+  $("edit-error").hidden = true;
+  setImageMessage("edit", "");
+  document.querySelector('[data-prompt-fallback="edit"]').hidden = true;
+  renderPalettePicker("edit");
+  renderPreview("edit");
+  $("edit-overlay").hidden = false;
+  $("edit-annotation").focus({ preventScroll: true });
+}
+function closeEdit() {
+  $("edit-overlay").hidden = true;
+  editingId = null;
+}
+function submitEdit(event) {
+  event.preventDefault();
+  var card = cards.find(function (c) { return c.id === editingId; });
+  if (!card) { closeEdit(); return; }
+  var quote = fieldValue("edit", "quote").trim();
+  var book = fieldValue("edit", "book").trim();
+  var author = fieldValue("edit", "author").trim();
+  var error = $("edit-error");
+  function fail(msg) { error.textContent = msg; error.hidden = false; }
+  if (!quote) return fail("Scrivi la citazione: è il cuore della carta.");
+  if (!book) return fail("Scrivi il titolo del libro.");
+  if (!author) return fail("Scrivi l'autore.");
+  error.hidden = true;
+  var annotation = fieldValue("edit", "annotation").trim();
+  card.quote = quote;
+  card.book = book;
+  card.author = author;
+  card.page = fieldValue("edit", "page").trim();
+  card.notedOn = fieldValue("edit", "date");
+  card.emotion = fieldValue("edit", "emotion").trim();
+  card.annotation = annotation;
+  card.annotationIsExample = annotation === EXAMPLE_ANNOTATION;
+  card.palette = formState.edit.palette;
+  card.motif = fieldValue("edit", "motif");
+  if (formState.edit.image !== undefined) card.image = formState.edit.image;
+  saveState(false);
+  closeEdit();
+  renderAll();
+  showNotice("Carta «" + card.book + "» aggiornata: ora è tua.");
+}
+
+/* ---------- Eliminazione ---------- */
+function openDelete(card) {
+  deletingId = card.id;
+  $("delete-text").textContent = "«" + card.quote + "» — " + card.book + ", " + card.author +
+    ". La carta e la sua annotazione usciranno dal mazzo per sempre.";
+  $("delete-overlay").hidden = false;
+}
+function closeDelete() {
+  $("delete-overlay").hidden = true;
+  deletingId = null;
+}
+function confirmDelete() {
+  var card = cards.find(function (c) { return c.id === deletingId; });
+  if (!card) { closeDelete(); return; }
+  cards = cards.filter(function (c) { return c.id !== deletingId; });
+  delete flippedIds[deletingId];
+  if (drawnId === deletingId) { drawnId = null; drawnFlipped = false; }
+  saveState(false);
+  closeDelete();
+  renderAll();
+  showNotice("Carta «" + card.book + "» eliminata dal mazzo.");
+}
+
+/* ---------- Download del file HTML ---------- */
+function downloadHtml() {
+  var blob = new Blob([PRISTINE_HTML], { type: "text/html;charset=utf-8" });
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement("a");
+  a.href = url;
+  a.download = "citazioni-collezionabili.html";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  window.setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  showNotice("File HTML scaricato: caricalo su GitHub (come index.html per GitHub Pages) oppure aprilo nel browser.");
+}
+
+/* ---------- Eventi ---------- */
+function initControls() {
+  /* Suggerimenti emozione e motivi */
+  $("emozioni-suggerite").innerHTML = EMOTIONS.map(function (e) {
+    return '<option value="' + esc(e) + '"></option>';
+  }).join("");
+  var motifOptions = Object.keys(MOTIFS).map(function (key) {
+    return '<option value="' + key + '">' + esc(MOTIFS[key]) + "</option>";
+  }).join("");
+  $("add-motif").innerHTML = motifOptions;
+  $("edit-motif").innerHTML = motifOptions;
+  $("add-motif").value = "stelle";
+  $("add-date").value = todayIso();
+  renderPalettePicker("add");
+  renderPalettePicker("edit");
+
+  $("open-add-top").addEventListener("click", openAdd);
+  $("open-add").addEventListener("click", openAdd);
+  $("add-cancel").addEventListener("click", closeAdd);
+  $("add-form").addEventListener("submit", submitAdd);
+  $("edit-form").addEventListener("submit", submitEdit);
+  $("edit-cancel").addEventListener("click", closeEdit);
+  $("delete-cancel").addEventListener("click", closeDelete);
+  $("delete-confirm").addEventListener("click", confirmDelete);
+  $("draw-btn").addEventListener("click", drawCard);
+  $("download-html-top").addEventListener("click", downloadHtml);
+  $("download-html-footer").addEventListener("click", downloadHtml);
+
+  $("cerca").addEventListener("input", function (e) {
+    search = e.target.value;
+    renderGrid();
+  });
+  $("emotion-chips").addEventListener("click", function (e) {
+    var btn = e.target.closest("[data-emotion]");
+    if (!btn) return;
+    emotionFilter = btn.getAttribute("data-emotion");
+    renderChips();
+    renderGrid();
+  });
+
+  /* Anteprima dal vivo nei form */
+  ["add", "edit"].forEach(function (scope) {
+    ["quote", "book", "author", "page", "date", "emotion", "annotation", "motif"].forEach(function (name) {
+      $(scope + "-" + name).addEventListener("input", function () { renderPreview(scope); });
+      $(scope + "-" + name).addEventListener("change", function () { renderPreview(scope); });
+    });
+  });
+
+  document.addEventListener("click", function (e) {
+    var paletteBtn = e.target.closest("[data-palette]");
+    if (paletteBtn) {
+      var scope = paletteBtn.getAttribute("data-scope");
+      formState[scope].palette = paletteBtn.getAttribute("data-palette");
+      renderPalettePicker(scope);
+      renderPreview(scope);
+      return;
+    }
+    var copyBtn = e.target.closest("[data-copy-prompt]");
+    if (copyBtn) {
+      copyPrompt(copyBtn.getAttribute("data-copy-prompt"));
+      return;
+    }
+    var removeBtn = e.target.closest("[data-remove-image]");
+    if (removeBtn) {
+      var rScope = removeBtn.getAttribute("data-remove-image");
+      formState[rScope].image = null;
+      renderPreview(rScope);
+      setImageMessage(rScope, "Immagine rimossa: la carta torna alla palette.");
+      return;
+    }
+    var actionBtn = e.target.closest("[data-action]");
+    if (actionBtn) {
+      e.stopPropagation();
+      var card = cards.find(function (c) { return c.id === Number(actionBtn.getAttribute("data-id")); });
+      if (!card) return;
+      if (actionBtn.getAttribute("data-action") === "edit") openEdit(card);
+      else openDelete(card);
+      return;
+    }
+    var scene = e.target.closest(".card-scene");
+    if (scene) {
+      var flipped = !scene.querySelector(".card-inner").classList.contains("is-flipped");
+      setCardFlipped(scene, flipped);
+      var context = scene.getAttribute("data-context");
+      var id = Number(scene.getAttribute("data-card-id"));
+      if (context === "grid") flippedIds[id] = flipped;
+      if (context === "drawn") drawnFlipped = flipped;
+    }
+  });
+
+  document.addEventListener("change", function (e) {
+    var fileInput = e.target.closest ? e.target.closest("[data-image-file]") : null;
+    if (!fileInput) return;
+    var scope = fileInput.getAttribute("data-image-file");
+    handleImageFile(scope, fileInput.files && fileInput.files[0]);
+    fileInput.value = "";
+  });
+
+  document.addEventListener("focus", function (e) {
+    if (e.target.matches && e.target.matches("[data-prompt-fallback]")) e.target.select();
+  }, true);
+
+  /* Tastiera: Invio/Spazio sulla carta la gira */
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") {
+      if (!$("delete-overlay").hidden) closeDelete();
+      else if (!$("edit-overlay").hidden) closeEdit();
+      return;
+    }
+    var scene = e.target.classList && e.target.classList.contains("card-scene") ? e.target : null;
+    if (!scene) return;
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      var flipped = !scene.querySelector(".card-inner").classList.contains("is-flipped");
+      setCardFlipped(scene, flipped);
+      var context = scene.getAttribute("data-context");
+      var id = Number(scene.getAttribute("data-card-id"));
+      if (context === "grid") flippedIds[id] = flipped;
+      if (context === "drawn") drawnFlipped = flipped;
+    }
+  });
+
+  /* Tilt + riflesso olografico che segue mouse/dito */
+  document.addEventListener("pointermove", function (e) {
+    var scene = e.target.closest ? e.target.closest(".card-scene") : null;
+    if (!scene) return;
+    var rect = scene.getBoundingClientRect();
+    var px = (e.clientX - rect.left) / rect.width;
+    var py = (e.clientY - rect.top) / rect.height;
+    var tilt = scene.querySelector(".card-tilt");
+    if (tilt) {
+      tilt.style.transform = "rotateX(" + ((0.5 - py) * 14) + "deg) rotateY(" +
+        ((px - 0.5) * 16) + "deg) scale(1.02)";
+    }
+    scene.querySelectorAll(".card-holo").forEach(function (holo) {
+      holo.style.setProperty("--mx", Math.round(px * 100) + "%");
+      holo.style.setProperty("--my", Math.round(py * 100) + "%");
+    });
+    var front = scene.querySelector("[data-holo-front]");
+    var back = scene.querySelector("[data-holo-back]");
+    if (front) front.style.opacity = "0.9";
+    if (back) back.style.opacity = "0.72";
+  });
+  document.addEventListener("pointerout", function (e) {
+    var scene = e.target.closest ? e.target.closest(".card-scene") : null;
+    if (!scene) return;
+    if (e.relatedTarget && scene.contains(e.relatedTarget)) return;
+    var tilt = scene.querySelector(".card-tilt");
+    if (tilt) tilt.style.transform = "rotateX(0deg) rotateY(0deg)";
+    scene.querySelectorAll(".card-holo").forEach(function (holo) {
+      holo.style.setProperty("--mx", "50%");
+      holo.style.setProperty("--my", "50%");
+    });
+    var front = scene.querySelector("[data-holo-front]");
+    var back = scene.querySelector("[data-holo-back]");
+    if (front) front.style.opacity = "0.62";
+    if (back) back.style.opacity = "0.44";
+  });
+
+  /* Chiusura dialoghi cliccando sullo sfondo */
+  $("edit-overlay").addEventListener("click", function (e) {
+    if (e.target === this) closeEdit();
+  });
+  $("delete-overlay").addEventListener("click", function (e) {
+    if (e.target === this) closeDelete();
+  });
+}
+
+loadState();
+initControls();
+renderAll();
+renderPreview("add");
+</script>
+</body>
+</html>
