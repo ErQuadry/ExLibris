@@ -1,0 +1,616 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Florilegium</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap">
+<style>
+:root{
+  --bg:#f5f5f7;
+  --surface:rgba(255,255,255,.78);
+  --card:#ffffff;
+  --ink:#1d1d1f;
+  --muted:#6e6e73;
+  --accent:#0071e3;
+  --accent-ink:#ffffff;
+  --line:rgba(0,0,0,.09);
+  --ring:rgba(0,113,227,.24);
+  --danger:#ff3b30;
+  --shadow-card:0 20px 50px rgba(0,0,0,.10), 0 2px 8px rgba(0,0,0,.05);
+  --shadow-bar:0 8px 28px rgba(0,0,0,.06);
+  --surface-bg:#f5f5f7;
+  --card-face-bg:#141418;
+  --card-face-ink:#f5f5f7;
+  color-scheme:light;
+}
+:root[data-theme="dark"]{
+  --bg:#0b0b0d;
+  --surface:rgba(28,28,30,.76);
+  --card:#1c1c1e;
+  --ink:#f5f5f7;
+  --muted:#98989d;
+  --accent:#0a84ff;
+  --accent-ink:#ffffff;
+  --line:rgba(255,255,255,.12);
+  --ring:rgba(10,132,255,.32);
+  --danger:#ff453a;
+  --shadow-card:0 24px 60px rgba(0,0,0,.55), 0 2px 10px rgba(0,0,0,.35);
+  --shadow-bar:0 10px 30px rgba(0,0,0,.35);
+  --surface-bg:#141416;
+  color-scheme:dark;
+}
+@media(prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0b0b0d;
+    --surface:rgba(28,28,30,.76);
+    --card:#1c1c1e;
+    --ink:#f5f5f7;
+    --muted:#98989d;
+    --accent:#0a84ff;
+    --accent-ink:#ffffff;
+    --line:rgba(255,255,255,.12);
+    --ring:rgba(10,132,255,.32);
+    --danger:#ff453a;
+    --shadow-card:0 24px 60px rgba(0,0,0,.55), 0 2px 10px rgba(0,0,0,.35);
+    --shadow-bar:0 10px 30px rgba(0,0,0,.35);
+    --surface-bg:#141416;
+    color-scheme:dark;
+  }
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;
+  font-size:15px;
+  line-height:1.45;
+  color:var(--ink);
+  background:var(--bg);
+  -webkit-font-smoothing:antialiased;
+  padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);
+}
+.app{max-width:54rem;margin:0 auto;padding:1rem 1rem 4.5rem}
+
+/* Top navigation bar */
+.topbar{
+  position:sticky;top:.75rem;z-index:20;
+  display:flex;align-items:center;justify-content:space-between;gap:.75rem;
+  padding:.65rem .9rem;margin-bottom:1rem;
+  border-radius:999px;
+  background:var(--surface);
+  backdrop-filter:blur(22px) saturate(180%);
+  -webkit-backdrop-filter:blur(22px) saturate(180%);
+  border:1px solid var(--line);
+  box-shadow:var(--shadow-bar);
+}
+.brand{display:flex;align-items:center;gap:.6rem;padding-left:.35rem}
+h1{
+  margin:0;
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",sans-serif;
+  font-size:1.15rem;font-weight:600;letter-spacing:-.015em;
+}
+.count-pill{
+  font-size:.78rem;font-weight:500;color:var(--muted);
+  padding:.15rem .55rem;border-radius:999px;
+  background:rgba(128,128,128,.12);
+}
+.actions-bar{display:flex;align-items:center;gap:.45rem}
+
+button,input,textarea{
+  font:inherit;color:var(--ink);
+  border-radius:12px;
+  border:1px solid var(--line);
+  background:var(--card);
+  transition:background .18s ease,border-color .18s ease,transform .16s cubic-bezier(.25,1,.5,1),box-shadow .18s ease;
+}
+button{
+  cursor:pointer;padding:.5rem .9rem;font-weight:500;
+  display:inline-flex;align-items:center;justify-content:center;gap:.35rem;
+}
+button:hover:not(:disabled){background:rgba(128,128,128,.12)}
+button:active:not(:disabled){transform:scale(.97)}
+button:disabled{opacity:.45;cursor:not-allowed}
+.btn-primary{
+  background:var(--accent);color:var(--accent-ink);border-color:transparent;
+  border-radius:999px;padding:.5rem 1rem;
+}
+.btn-primary:hover:not(:disabled){filter:brightness(1.06);background:var(--accent)}
+.btn-icon{border-radius:999px;padding:.5rem .75rem;color:var(--muted)}
+
+/* Search */
+.toolbar{margin-bottom:1rem}
+.search-wrap{position:relative}
+.search-wrap input{
+  width:100%;padding:.72rem 1rem;border-radius:14px;
+  background:var(--surface);backdrop-filter:blur(16px);
+}
+.search-wrap input:focus,.composer textarea:focus,.composer input:focus{
+  outline:none;border-color:var(--accent);box-shadow:0 0 0 4px var(--ring);
+}
+
+/* Composer sheet */
+.composer{
+  display:none;margin-bottom:1.25rem;padding:1.1rem;
+  border-radius:20px;background:var(--card);border:1px solid var(--line);
+  box-shadow:var(--shadow-card);
+}
+.composer.open{display:block;animation:sheetIn .24s cubic-bezier(.25,1,.5,1)}
+@keyframes sheetIn{from{opacity:0;transform:translateY(-6px) scale(.99)}to{opacity:1;transform:none}}
+.composer-grid{display:grid;gap:.7rem}
+.composer textarea{width:100%;padding:.75rem .9rem;resize:vertical;min-height:86px;background:var(--surface-bg)}
+.composer input{width:100%;padding:.68rem .9rem;background:var(--surface-bg)}
+.composer-footer{display:flex;justify-content:space-between;align-items:center;gap:.75rem;flex-wrap:wrap}
+.status{margin:0 0 1rem;font-size:.86rem;color:var(--muted);min-height:1.2em}
+
+.feed{display:grid;gap:2rem}
+.entry{display:grid;gap:.7rem}
+/* 3D Card */
+.stage{
+  perspective:1300px;
+  cursor:grab;user-select:none;touch-action:pan-y;
+  --mx:0;--my:0;
+}
+.stage:active{cursor:grabbing}
+.flip{
+  position:relative;width:100%;
+  transform-style:preserve-3d;
+  transition:transform .6s cubic-bezier(.22,1,.36,1);
+}
+.flip.no-anim{transition:none}
+.face{backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:var(--radius-xl)}
+.face.back{position:absolute;inset:0;transform:rotateY(180deg)}
+
+.holo-frame{
+  position:relative;padding:3px;border-radius:var(--radius-xl);
+  background:
+    conic-gradient(from calc(140deg + var(--mx)*70deg) at 50% 50%,
+      #f3d58d, #8be0d4, #b7a8ff, #ff9ec4, #f3d58d);
+  box-shadow:
+    0 24px 60px rgba(0,0,0,.58),
+    0 0 0 1px rgba(255,255,255,.06) inset;
+}
+.holo-frame::after{
+  content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:radial-gradient(420px circle at calc(50% + var(--mx)*35%) calc(50% + var(--my)*35%),
+    rgba(255,255,255,.14), transparent 60%);
+  mix-blend-mode:soft-light;
+}
+.card-surface{
+  position:relative;overflow:hidden;
+  border-radius:calc(var(--radius-xl) - 3px);
+  background:
+    linear-gradient(180deg, var(--tint, #221d36) 0%, #141219 100%);
+  border:1px solid rgba(232,217,168,.38);
+  padding:.9rem;
+}
+.art-box{
+  position:relative;overflow:hidden;border-radius:var(--radius-lg);
+  aspect-ratio:5/2;background:#121014;
+  border:1px solid rgba(232,217,168,.32);
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.4);
+}
+.art-box img,.art-box svg{width:100%;height:100%;object-fit:cover;display:block}
+.quote-block{margin:1.05rem .35rem .35rem}
+.quote-block blockquote{
+  margin:0;
+  font-style:italic;font-size:clamp(1.12rem,2.1vw,1.38rem);
+  color:#fbf4e4;white-space:pre-wrap;overflow-wrap:anywhere;
+}
+.quote-block figcaption{
+  margin-top:.55rem;
+  font-size:.92rem;letter-spacing:.04em;color:var(--gold);
+  display:flex;justify-content:flex-end;gap:.5rem;flex-wrap:wrap;
+}
+
+/* Back face */
+.back .card-surface{
+  min-height:100%;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.65rem;
+  padding:1.5rem;text-align:center;
+  background:
+    radial-gradient(circle at 50% 20%, rgba(226,194,117,.14), transparent 60%),
+    repeating-linear-gradient(45deg, rgba(226,194,117,.04) 0 1px, transparent 1px 12px),
+    #181512;
+}
+.crest{width:72px;height:81px;flex:none;color:var(--gold)}
+.note{
+  width:100%;max-width:34rem;min-height:120px;
+  font:italic 400 1.2rem/1.45 'EB Garamond',Georgia,serif;text-align:center;
+  padding:.75rem 1rem;border-radius:var(--radius-md);
+  background:rgba(0,0,0,.28);border:1px solid rgba(226,194,117,.25);
+  color:#f6e5b6;resize:vertical;
+}
+.note-meta{display:flex;gap:.75rem;align-items:center;font-size:.85rem;color:var(--muted)}
+
+.stage{--radius-xl:24px;--radius-lg:16px;--radius-md:12px;--gold:#e2c275;--muted:#b9aa92;--ink:#f5ede0;color:var(--ink);color-scheme:dark;font:17.5px/1.5 'EB Garamond',Georgia,serif}
+.note-meta button{background:rgba(16,13,11,.65);color:#f5ede0;border:1px solid rgba(226,194,117,.22)}
+.card-actions{display:flex;gap:.45rem;flex-wrap:wrap;align-items:center}
+.card-actions button{border-radius:999px;font-size:.82rem;padding:.42rem .82rem;background:var(--surface)}
+.danger{color:var(--danger)}
+
+@media(prefers-reduced-motion:reduce){
+  .flip,.stage,button,.composer{transition:none!important;animation:none!important}
+}
+.card-actions:empty{display:none}
+.topbar{gap:.4rem;padding:.55rem .6rem}.count-pill,.actions-bar button{white-space:nowrap}@media(max-width:430px){.count-pill{display:none}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <h1>Florilegium</h1>
+      <span class="count-pill" id="count">0 carte</span>
+    </div>
+    <div class="actions-bar">
+      <button class="btn-icon" id="themeBtn" type="button" aria-label="Cambia tema">Tema</button>
+      <button class="btn-primary" id="toggleComposer" type="button">Nuova citazione</button>
+    </div>
+  </header>
+
+  <aside aria-label="Come creare l’immagine con Gemini" style="font-style:italic;color:var(--muted);margin:0 .5rem 1rem;font-size:.92rem">
+    Per illustrare una carta con Gemini:
+    <ol style="margin:.35rem 0 0;padding-left:1.3rem">
+      <li>Tocca «Nuova citazione» e scrivi la frase.</li>
+      <li>Tocca «Salva e copia per Gemini»: il testo viene copiato da solo.</li>
+      <li>Apri Gemini, incolla il testo nella chat e invia.</li>
+      <li>Scarica l’immagine che ti piace.</li>
+      <li>Torna qui, tocca «Carica foto» sotto la carta e scegli l’immagine.</li>
+    </ol>
+  </aside>
+
+  <section class="composer" id="composer" aria-label="Nuova citazione">
+    <div class="composer-grid">
+      <textarea id="q" rows="3" placeholder="La frase che ti ha colpito…" aria-label="Frase"></textarea>
+      <input id="a" placeholder="Autore e libro" aria-label="Autore e libro">
+      <div class="composer-footer">
+        <span class="status" id="msg" role="status" style="margin:0">Apro il taccuino…</span>
+        <button class="btn-primary" id="save" type="button" disabled>Salva e copia per Gemini</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="after" hidden style="margin:0 .5rem 1rem;font-style:italic">
+    <p id="afterMsg" role="status"></p>
+    <textarea id="promptText" rows="6" readonly hidden aria-label="Testo per Gemini" style="width:100%"></textarea>
+  </section>
+
+  <div class="toolbar">
+    <div class="search-wrap">
+      <input id="find" placeholder="Cerca per citazione, autore o titolo…" aria-label="Cerca">
+    </div>
+  </div>
+
+  <p class="status" id="msgTop" role="status"></p>
+  <main class="feed" id="list"></main>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const C = (x,y,r,f) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`;
+const P = (d,f) => `<path d="${d}" fill="${f}"/>`;
+const seq = (n,fn) => Array.from({length:n},(_,i)=>fn(i)).join('');
+
+const scenes = {
+  attesa:['#1c1a24','<rect x="12" y="12" width="376" height="136" rx="10" fill="none" stroke="#e2c275" stroke-opacity=".5" stroke-dasharray="6 6"/><text x="200" y="86" text-anchor="middle" font-family="Georgia,serif" font-style="italic" font-size="18" fill="#e2c275">In attesa della tua immagine</text>'],
+  mare:['#f4a261',C(200,80,34,'#ffe8a3')+P('M0 90H400V160H0z','#2a6f8f')+seq(5,i=>P(`M${170-i*9} ${100+i*11}h${60+i*18}v3h-${60+i*18}z`,'#ffd98a'))],
+  monti:['#a9d3e8',C(320,40,22,'#fff3c4')+P('M0 160L110 40L220 160z','#5b6f8a')+P('M120 160L260 25L400 160z','#46586f')+P('M0 130Q200 100 400 135V160H0z','#4f7a52')],
+  notte:['#1d2a52',C(320,45,24,'#f6f1d0')+C(310,38,21,'#1d2a52')+seq(28,i=>C((i*83)%397,(i*47)%95+6,i%4?1:2,'#fff'))+P('M0 130Q120 90 230 125T400 115V160H0z','#0d1430')],
+  bosco:['#d8e8c8',seq(11,i=>{const x=i*40,h=i%3*18;return P(`M${x-28} 140L${x} ${40+h}L${x+28} 140z`,i%2?'#2f5d46':'#447a55')})+P('M0 132H400V160H0z','#5d4a34')],
+  collina:['#bfe3f0',C(70,45,24,'#ffd45c')+P('M0 100Q110 50 240 105T400 85V160H0z','#8cb85c')+P('M0 135Q200 90 400 140V160H0z','#6a9a45')]
+};
+const draw = k => {
+  const s = scenes[k] || scenes.collina;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 160" aria-hidden="true"><rect width="400" height="160" fill="${s[0]}"/>${s[1]}</svg>`;
+};
+const art = body => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 160"><defs><linearGradient id="c" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#27306b"/><stop offset=".65" stop-color="#8d6aae"/><stop offset="1" stop-color="#f6b48c"/></linearGradient></defs><rect width="400" height="160" fill="url(#c)"/>${seq(24,i=>C((i*83)%397,(i*37)%90+5,i%5?1:2,'#fff6d5'))}${body}</svg>`;
+
+const demos = [
+  {id:'d1',t:'Di qualunque cosa siano fatte le nostre anime, la sua e la mia sono fatte della stessa cosa',a:'Emily Brontë, Cime tempestose',sample:true,at:2,img:art(P('M0 125Q100 85 200 120T400 105V160H0z','#453a68')+P('M162 122q4-42 22-38l8 38zM238 122q-4-42-22-38l-8 38z','#17142c')+C(181,76,8,'#17142c')+C(219,76,8,'#17142c')+P('M200 68C175 50 188 32 200 45C212 32 225 50 200 68z','#ff9d9d'))},
+  {id:'d2',t:'È il tempo che impieghi per la tua rosa, a renderla così preziosa.',a:'Antoine de Saint-Exupéry, Il Piccolo Principe',sample:true,at:1,img:art(P('M70 160Q200 80 330 160z','#e9b95f')+C(200,74,13,'#d9304f')+'<path d="M170 123V78C170 36 230 36 230 78v45" fill="#fff2" stroke="#eef" stroke-width="2"/>')}
+];
+
+const quoted = t => '«' + t.trim().replace(/^[«"“]+|[»"”]+$/g,'').trim() + '»';
+const say = m => { $('msg').textContent = m; $('msgTop').textContent = m; };
+
+let items = [], col = null, ready = false, sample = null, downloads = null;
+const busy = new Set();
+const flips = new Map();
+
+// Theme toggle
+const root = document.documentElement;
+let savedTheme; try{savedTheme=localStorage.getItem('florilegium_theme')}catch{}
+if (savedTheme) root.dataset.theme = savedTheme;
+const syncThemeLabel = () => {
+  const dark = root.dataset.theme === 'dark' || (!root.dataset.theme && matchMedia('(prefers-color-scheme:dark)').matches);
+  $('themeBtn').textContent = dark ? 'Chiaro' : 'Scuro';
+};
+syncThemeLabel();
+$('themeBtn').onclick = () => {
+  const dark = root.dataset.theme === 'dark' || (!root.dataset.theme && matchMedia('(prefers-color-scheme:dark)').matches);
+  root.dataset.theme = dark ? 'light' : 'dark';
+  try{localStorage.setItem('florilegium_theme', root.dataset.theme)}catch{}
+  syncThemeLabel();
+};
+
+$('toggleComposer').onclick = () => {
+  const el = $('composer');
+  el.classList.toggle('open');
+  if (el.classList.contains('open')) $('q').focus();
+};
+
+function tintOf(im){
+  try{
+    const cv=document.createElement('canvas');cv.width=40;cv.height=16;
+    const c=cv.getContext('2d');c.drawImage(im,0,0,40,16);
+    const d=c.getImageData(0,0,40,16).data,bins=Array.from({length:18},()=>[0,0,0,0]);
+    for(let i=0;i<d.length;i+=4){
+      const r=d[i]/255,g=d[i+1]/255,b=d[i+2]/255,M=Math.max(r,g,b),m=Math.min(r,g,b),C=M-m;
+      if(C<.05)continue;
+      const h=60*(M===r?((g-b)/C+6)%6:M===g?(b-r)/C+2:(r-g)/C+4);
+      const w=C*(i>40*10*4?2:1);
+      const n=bins[Math.floor(h/20)%18];
+      n[0]+=w;n[1]+=h*w;n[2]+=C/(1-Math.abs(M+m-1)||1)*w;
+    }
+    const n=bins.sort((a,b)=>b[0]-a[0])[0];
+    return n[0]?`hsl(${Math.round(n[1]/n[0])} ${Math.round(Math.min(.52,n[2]/n[0])*100)}% 16%)`:'#221d36';
+  }catch{return '#221d36'}
+}
+
+function shrink(src,w){
+  return new Promise((ok,no)=>{
+    const im=new Image();
+    im.onload=()=>{
+      const cv=document.createElement('canvas');cv.width=w;cv.height=w*2/5;
+      const k=Math.max(cv.width/im.width,cv.height/im.height);
+      cv.getContext('2d').drawImage(im,(cv.width-im.width*k)/2,(cv.height-im.height*k)/2,im.width*k,im.height*k);
+      ok(cv.toDataURL('image/jpeg',.78));
+    };
+    im.onerror=no;im.src=src;
+  });
+}
+
+function upload(x){
+  const f=document.createElement('input');f.type='file';f.accept='image/*';
+  f.onchange=async()=>{
+    const file=f.files[0];if(!file)return;
+    const url=URL.createObjectURL(file);
+    try{
+      const foto=await shrink(url,720);
+      if(col)await col.doc(x.id).update({foto});
+      else{const y=items.find(i=>i.id===x.id);if(y){y.foto=foto;local();render()}}
+      say('Illustrazione caricata.');
+    }catch{say('Immagine non salvata. Prova con JPG o PNG.')}
+    finally{URL.revokeObjectURL(url)}
+  };
+  f.click();
+}
+
+function promptFor(x){
+  return `Illustrazione per una carta da collezione ispirata alla citazione «${x.t.replace(/[«»]/g,'')}» (${x.a||'fonte non indicata'}).
+Non illustrare la frase alla lettera e niente cliché editoriali (libri aperti, piume, candele, clessidre): traduci il significato profondo e l'immaginario del libro in una sola scena o metafora visiva memorabile e simbolica.
+Stile: illustrazione editoriale contemporanea, tecnica mista gouache e risograph, texture materica, pennellate visibili, leggera grana da stampa, palette vivida ma armoniosa, contrasto caldo/freddo calibrato, un punto luce forte.
+Composizione: formato orizzontale 5:2, soggetto centrato, silhouette leggibile in miniatura, spazio negativo equilibrato, margini puliti.
+Nessun testo, lettera, numero, cornice o watermark.`;
+}
+function handOff(x){
+  const text=promptFor(x),box=$('after');box.hidden=false;
+  $('promptText').value=text;$('afterMsg').textContent='Copio il testo…';
+  const manual=()=>{$('afterMsg').textContent='Copia il testo qui sotto a mano, poi incollalo in Gemini.';$('promptText').hidden=false;$('promptText').select()};
+  try{navigator.clipboard.writeText(text).then(()=>{$('afterMsg').textContent='Testo copiato. Ora incollalo in Gemini, scarica l’immagine e tocca «Carica foto» sotto la tua carta.';$('promptText').hidden=true},manual)}catch{manual()}
+}
+
+function crestSvg(){
+  const flower=(x,y,k)=>`<g transform="translate(${x} ${y}) scale(${k})" fill="#e6c985">${[0,72,144,216,288].map(a=>`<ellipse cy="-5" rx="3.2" ry="4.8" transform="rotate(${a})"/>`).join('')}<circle r="2.4" fill="#8c2f3f"/></g>`;
+  return `<svg class="crest" viewBox="0 0 80 90" aria-label="Stemma con le iniziali FL e fiori"><path fill="none" stroke="#d6b263" stroke-width="1.6" stroke-linecap="round" d="M15 24H65V48C65 66 54 77 40 85C26 77 15 66 15 48ZM19 28H61V48C61 63 52 72 40 80C28 72 19 63 19 48ZM40 24V14M15 60C3 52 4 38 10 30M65 60C77 52 76 38 70 30M26 18Q33 22 40 14Q47 22 54 18M8 46q6 0 7 7M72 46q-6 0-7 7"/>${flower(40,9,1)}${flower(22,15,.8)}${flower(58,15,.8)}${flower(9,29,.65)}${flower(71,29,.65)}${flower(40,69,.7)}<text x="40" y="55" text-anchor="middle" font-family="Cormorant Garamond,serif" font-size="27" font-weight="600" fill="#e6c985">FL</text></svg>`;
+}
+
+// le carte girate tornano sul fronte se si tocca altrove o se escono dallo schermo
+const away = new IntersectionObserver(es => es.forEach(e => { if (e.intersectionRatio < .25) e.target.reset?.(); }), {threshold:[0,.25]});
+document.addEventListener('pointerdown', e => document.querySelectorAll('.stage').forEach(st => { if (!st.parentElement.contains(e.target)) st.reset?.(); }));
+
+function render(){
+  const query = $('find').value.toLowerCase().trim();
+  const list = $('list');
+  list.textContent = '';
+  away.disconnect();
+
+  const src = items.length ? items : (ready ? demos : []);
+  const filtered = src.filter(x => (x.t+' '+x.a).toLowerCase().includes(query)).sort((a,b)=>b.at-a.at);
+  $('count').textContent = `${filtered.length} ${filtered.length===1?'carta':'carte'}`;
+
+  filtered.forEach(x => {
+    const id = x.id || ('c'+x.at);
+    const entry = document.createElement('article');
+    entry.className = 'entry';
+
+    const stage = document.createElement('div');
+    stage.className = 'stage';
+
+    const flip = document.createElement('div');
+    flip.className = 'flip';
+    let turned = Boolean(flips.get(id));
+    if (turned) flip.style.transform = 'rotateY(180deg)';
+
+    const front = document.createElement('div');
+    front.className = 'face front';
+    const frame = document.createElement('div');
+    frame.className = 'holo-frame';
+    const surface = document.createElement('div');
+    surface.className = 'card-surface';
+
+    const artBox = document.createElement('div');
+    artBox.className = 'art-box';
+    const img = document.createElement('img');
+    img.alt = 'Illustrazione della citazione';
+    img.src = (x.foto && x.foto.startsWith('data:image/jpeg'))
+      ? x.foto
+      : 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(x.img || draw(x.s||'collina'));
+    img.onload = () => surface.style.setProperty('--tint', tintOf(img));
+    artBox.append(img);
+
+    const qBlock = document.createElement('figure');
+    qBlock.className = 'quote-block';
+    const bq = document.createElement('blockquote');
+    bq.textContent = quoted(x.t);
+    const fc = document.createElement('figcaption');
+    fc.textContent = (x.sample ? 'Esempio · ' : '') + (x.a || 'Fonte non indicata');
+    qBlock.append(bq, fc);
+
+    surface.append(artBox, qBlock);
+    frame.append(surface);
+    front.append(frame);
+
+    const back = document.createElement('div');
+    back.className = 'face back';
+    const bFrame = document.createElement('div');
+    bFrame.className = 'holo-frame';
+    const bSurface = document.createElement('div');
+    bSurface.className = 'card-surface';
+    bSurface.innerHTML = crestSvg();
+
+    const note = document.createElement('textarea');
+    note.className = 'note';
+    note.maxLength = 280;
+    note.placeholder = 'Una dedica, una data, un pensiero…';
+    const noteKey = 'nota_' + id;
+    try{note.value = localStorage.getItem(noteKey) || ''}catch{}
+
+    const meta = document.createElement('div');
+    meta.className = 'note-meta';
+    const counter = document.createElement('span');
+    counter.textContent = `${note.value.length}/280`;
+    const shareBtn = document.createElement('button');
+    shareBtn.type = 'button';
+    shareBtn.textContent = 'Condividi nota';
+    shareBtn.onclick = async () => {
+      if (!note.value.trim()) return counter.textContent = 'Scrivi prima una nota';
+      try{if(navigator.share){await navigator.share({text:note.value});return}}catch(e){if(e.name==='AbortError')return}
+      try{await navigator.clipboard.writeText(note.value);counter.textContent='Copiata'}catch{counter.textContent='Selezione manuale'}
+    };
+    note.oninput = () => {
+      try{localStorage.setItem(noteKey, note.value);counter.textContent=`${note.value.length}/280 · salvata`}
+      catch{counter.textContent=`${note.value.length}/280`}
+    };
+    meta.append(counter, shareBtn);
+    bSurface.append(note, meta);
+    bFrame.append(bSurface);
+    back.append(bFrame);
+
+    flip.append(front, back);
+    stage.append(flip);
+
+    let dragging = false, startX = 0, moved = 0;
+    const setFlip = val => {
+      turned = val;
+      flips.set(id, turned);
+      flip.style.transform = `rotateY(${turned ? 180 : 0}deg)`;
+      flipBtn.textContent = turned ? 'Mostra fronte' : 'Gira sul retro';
+    };
+    stage.onpointermove = e => {
+      const r = stage.getBoundingClientRect();
+      const nx = (e.clientX - r.left)/r.width - .5;
+      const ny = (e.clientY - r.top)/r.height - .5;
+      stage.style.setProperty('--mx', nx.toFixed(3));
+      stage.style.setProperty('--my', ny.toFixed(3));
+      if (dragging){
+        const dx = e.clientX - startX;
+        moved += Math.abs(dx);
+        flip.classList.add('no-anim');
+        flip.style.transform = `rotateY(${(turned?180:0) + dx*.35}deg)`;
+      }
+    };
+    stage.onpointerdown = e => {
+      if (e.target.closest('textarea,button')) return;
+      dragging = true; startX = e.clientX; moved = 0;
+      stage.setPointerCapture(e.pointerId);
+    };
+    const endDrag = () => {
+      if (!dragging) return;
+      dragging = false;
+      flip.classList.remove('no-anim');
+      if (moved < 8) setFlip(!turned);
+      else flip.style.transform = `rotateY(${turned?180:0}deg)`;
+    };
+    stage.onpointerup = endDrag;
+    stage.onpointercancel = endDrag;
+    stage.onpointerleave = () => {
+      stage.style.setProperty('--mx','0');
+      stage.style.setProperty('--my','0');
+    };
+
+    const actions = document.createElement('div');
+    actions.className = 'card-actions';
+    const flipBtn = document.createElement('button');
+    flipBtn.type = 'button';
+    flipBtn.textContent = turned ? 'Mostra fronte' : 'Gira sul retro';
+    flipBtn.onclick = () => setFlip(!turned);
+
+    stage.reset = () => { if (!turned) return; if (stage.contains(document.activeElement)) document.activeElement.blur(); setFlip(false); };
+    away.observe(stage);
+    stage.tabIndex = 0;
+    stage.setAttribute('aria-label','Carta: premi Invio per girarla');
+    stage.onkeydown = e => { if (e.target === stage && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); setFlip(!turned); } };
+
+    if (!x.sample){
+      const up = document.createElement('button');
+      up.type = 'button'; up.textContent = 'Carica foto';
+      up.onclick = () => upload(x);
+      actions.append(up);
+
+      const del = document.createElement('button');
+      del.type = 'button'; del.className = 'danger'; del.textContent = 'Elimina';
+      del.onclick = async () => {
+        if (del.textContent === 'Elimina'){del.textContent = 'Conferma elimina';return}
+        try{
+          if(col)await col.doc(id).delete();
+          else{items=items.filter(y=>y.id!==id);local();render()}
+        }catch{say('Errore durante l’eliminazione.')}
+      };
+      actions.append(del);
+    }
+
+    entry.append(stage, actions);
+    list.append(entry);
+  });
+}
+
+function local(){try{localStorage.setItem('cartoline',JSON.stringify(items))}catch{}}
+function start(m){ready=true;$('save').disabled=false;say(m||'Pronto.');render()}
+function offline(){try{items=JSON.parse(localStorage.getItem('cartoline'))||[]}catch{}start('Modalità locale: le carte restano su questo dispositivo.')}
+
+(async()=>{
+  if(window.claude){
+  }
+  try{
+    const db = window.claude && await claude.use('db');
+    const user = window.claude && await claude.use('user');
+    if(!db||!user)return offline();
+    const uid = await user.id();
+    col = db.collection('data/users/'+uid);
+    col.onSnapshot(
+      s=>{items=s.docs.map(d=>({...d.data(),id:d.id}));if(!ready)start('');else render()},
+      ()=>say('Impossibile leggere il taccuino.')
+    );
+  }catch{offline()}
+})();
+
+$('save').onclick = async () => {
+  const t = $('q').value.trim();
+  if(!t)return say('Scrivi prima una citazione.');
+  const x = {t, a:$('a').value.trim(), s:'attesa', at:Date.now()};
+  const id = 'c' + x.at;
+  $('save').disabled = true;
+  handOff(x);
+  try{
+    if(col)await col.doc(id).set(x);
+    else{items.push({...x,id});local();render()}
+    $('q').value = ''; $('a').value = '';
+    say('Carta salvata.');
+  }catch{say('Salvataggio non riuscito.')}
+  finally{$('save').disabled = false}
+};
+$('find').oninput = render;
+</script>
+</body>
+</html>
